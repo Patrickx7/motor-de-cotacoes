@@ -32,6 +32,8 @@ export interface ItemDoMenu {
   href: string;
   rotulo: string;
   icone: keyof typeof ICONES;
+  /** Nome menor para a barra de baixo do celular, onde cabem 5 itens em 375 px. */
+  rotuloCurto?: string;
   /** Outros endereços em que o item também fica ativo (as abas da mesma seção). */
   ativoEm?: string[];
 }
@@ -114,12 +116,12 @@ export function MenuInferior({ itens }: { itens: ItemDoMenu[] }) {
             key={item.href}
             href={item.href}
             aria-current={atual ? "page" : undefined}
-            className={`flex flex-1 flex-col items-center gap-0.5 border-t-2 pt-2 pb-2.5 text-xs ${
+            className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 border-t-2 pt-2 pb-2.5 text-xs whitespace-nowrap ${
               atual ? "border-dourado-400 font-semibold text-white" : "border-transparent text-marinho-200"
             }`}
           >
             <Icone aria-hidden weight="light" className={`size-6 ${atual ? "text-dourado-300" : ""}`} />
-            {item.rotulo}
+            {item.rotuloCurto ?? item.rotulo}
           </Link>
         );
       })}

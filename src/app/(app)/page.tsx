@@ -166,8 +166,8 @@ export default async function PaginaInicio() {
             <Numero rotulo="Propostas vencendo" valor={vencendo} nota="Vencidas ou vencem em até 2 dias" />
           </section>
 
-          <div className="mt-12 grid gap-12 lg:grid-cols-5">
-            <section className="lg:col-span-3">
+          <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-5">
+            <section className="min-w-0 lg:col-span-3">
               <TituloDeLista titulo="Precisa de atenção" descricao="Negociações abertas que pedem um próximo passo" />
               {atencao.length === 0 ? (
                 <p className="border-t border-areia-200 py-6 text-sm text-prata-600">
@@ -204,7 +204,7 @@ export default async function PaginaInicio() {
               )}
             </section>
 
-            <section className="lg:col-span-2">
+            <section className="min-w-0 lg:col-span-2">
               <TituloDeLista titulo="Movimentações recentes" descricao="As últimas negociações que mudaram" />
               {recentes.length === 0 ? (
                 <p className="border-t border-areia-200 py-6 text-sm text-prata-600">

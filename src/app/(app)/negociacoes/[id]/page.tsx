@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { CabecalhoDePagina } from "@/components/ui/cabecalho-de-pagina";
 import { estiloBotao, estiloEtiqueta } from "@/components/ui/estilos";
-import { cotarNegociacao, SEM_AJUSTES } from "@/lib/cotacao/servidor";
+import { cotarNegociacao, hojeEmSaoPaulo, SEM_AJUSTES } from "@/lib/cotacao/servidor";
 import { Cotador } from "./cotador";
 import { EtapaDoFunil } from "./etapa";
 import { etapaEncerrada, nomeDaEtapa, type Etapa } from "@/lib/funil";
 import { IconeWhatsapp } from "@/components/ui/icone-whatsapp";
 import { obterSessao } from "@/lib/auth/sessao";
 import { formatarAnoModelo, formatarCelular, formatarCentavos } from "@/lib/formatos";
+import { enviarPropostaPeloWhatsapp, origemDoApp } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Negociação" };
 export const instant = false;
@@ -55,6 +56,8 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
   if (!n) notFound();
 
   const whatsapp = `https://wa.me/55${n.cliente_celular}`;
+  const origem = await origemDoApp();
+  const hoje = hojeEmSaoPaulo();
 
   const [cotada, { data: cotacoes }] = await Promise.all([
     cotarNegociacao(supabase, id, SEM_AJUSTES),
@@ -131,59 +134,63 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
         <section className="mt-14">
           <p className={estiloEtiqueta}>Histórico</p>
           <h2 className="mt-2 mb-4 text-2xl font-semibold tracking-[-0.03em] text-marinho-950">Cotações geradas</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-left text-sm">
-              <thead className="border-b border-prata-300 text-prata-600">
-                <tr>
-                  <th className="py-2 pr-4 font-medium">Nº</th>
-                  <th className="py-2 pr-4 font-medium">Gerada em</th>
-                  <th className="py-2 pr-4 font-medium">Plano</th>
-                  <th className="py-2 pr-4 text-right font-medium">Mensalidade</th>
-                  <th className="py-2 pr-4 font-medium">Válida até</th>
-                  <th className="py-2 font-medium">
-                    <span className="sr-only">Proposta</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {cotacoes.map((c) => {
-                  const nomePlano =
-                    (c.resultado as { planos?: { plano: string; nome: string }[] }).planos?.find(
-                      (p) => p.plano === c.plano_escolhido,
-                    )?.nome ?? null;
-                  return (
-                    <tr key={c.id} className="border-b border-prata-200">
-                      <td className="py-3 pr-4 tabular-nums">{c.numero}</td>
-                      <td className="py-3 pr-4 tabular-nums">{data.format(new Date(c.criada_em))}</td>
-                      <td className="py-3 pr-4">
-                        {c.status === "ok" ? nomePlano : <span className="text-prata-600">Fora da tabela</span>}
-                      </td>
-                      <td className="py-3 pr-4 text-right tabular-nums">
-                        {c.mensalidade_escolhida_centavos !== null
-                          ? formatarCentavos(c.mensalidade_escolhida_centavos)
-                          : "—"}
-                      </td>
-                      <td className="py-3 pr-4 tabular-nums">
-                        {c.valida_ate ? String(c.valida_ate).split("-").reverse().join("/") : "—"}
-                      </td>
-                      <td className="py-3 text-right">
-                        {c.status === "ok" && (
-                          <a
-                            href={`/proposta/${c.token_publico}`}
-                            target="_blank"
-                            rel="noopener"
-                            className={estiloBotao.discreto}
-                          >
-                            Abrir proposta
-                          </a>
+          <ul className="border-t border-prata-300">
+            {cotacoes.map((c) => {
+              const nomePlano =
+                (c.resultado as { planos?: { plano: string; nome: string }[] }).planos?.find(
+                  (p) => p.plano === c.plano_escolhido,
+                )?.nome ?? null;
+              const proposta = c.status === "ok" ? `/proposta/${c.token_publico}` : null;
+              const vencida = c.valida_ate !== null && String(c.valida_ate) < hoje;
+              return (
+                <li
+                  key={c.id}
+                  className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-prata-200 py-4 text-sm"
+                >
+                  <span className="w-10 text-prata-600 tabular-nums">nº {c.numero}</span>
+                  <span className="min-w-0 flex-1">
+                    {c.status === "ok" ? (
+                      <>
+                        <span className="font-medium text-marinho-950">{nomePlano}</span>
+                        {c.mensalidade_escolhida_centavos !== null && (
+                          <span className="text-marinho-950 tabular-nums">
+                            {" "}
+                            · {formatarCentavos(c.mensalidade_escolhida_centavos)}
+                            <span className="text-prata-500">/mês</span>
+                          </span>
                         )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </>
+                    ) : (
+                      <span className="text-prata-600">Fora da tabela</span>
+                    )}
+                    <span className="block text-xs text-prata-500 tabular-nums">
+                      Gerada em {data.format(new Date(c.criada_em))}
+                      {c.valida_ate &&
+                        ` · ${vencida ? "vencida em" : "válida até"} ${String(c.valida_ate).split("-").reverse().join("/")}`}
+                    </span>
+                  </span>
+                  {proposta && (
+                    <span className="flex w-full items-center gap-5 sm:w-auto">
+                      {!vencida && (
+                        <a
+                          href={enviarPropostaPeloWhatsapp(n.cliente_celular, n.cliente_nome, `${origem}${proposta}`)}
+                          target="_blank"
+                          rel="noopener"
+                          className="inline-flex items-center gap-1.5 font-medium text-marinho-600 hover:text-marinho-950"
+                        >
+                          <IconeWhatsapp className="size-4 text-[#1f8f4e]" />
+                          Enviar pelo WhatsApp
+                        </a>
+                      )}
+                      <a href={proposta} target="_blank" rel="noopener" className={estiloBotao.discreto}>
+                        Abrir proposta
+                      </a>
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
     </>

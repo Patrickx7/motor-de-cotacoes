@@ -132,7 +132,9 @@ export default async function PaginaProposta({ params }: PageProps<"/proposta/[t
             <span className="ml-1.5 text-prata-600">por mês</span>
           </p>
           <p className="mt-2 text-marinho-800 tabular-nums">
-            Adesão única de {formatarCentavos(plano.adesao_final_centavos)}
+            {plano.adesao_final_centavos > 0
+              ? `Adesão única de ${formatarCentavos(plano.adesao_final_centavos)}`
+              : "Sem taxa de adesão"}
           </p>
         </section>
 
@@ -162,7 +164,7 @@ export default async function PaginaProposta({ params }: PageProps<"/proposta/[t
               {formatarCentavos(plano.mensalidade_final_centavos)}
             </Linha>
             <Linha rotulo="Adesão (paga uma vez)" forte>
-              {formatarCentavos(plano.adesao_final_centavos)}
+              {plano.adesao_final_centavos > 0 ? formatarCentavos(plano.adesao_final_centavos) : "Isenta"}
             </Linha>
             <Linha rotulo="Participação em caso de evento">{participacao}</Linha>
           </dl>

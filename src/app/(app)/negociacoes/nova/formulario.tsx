@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useMemo, useState, type ReactNode } from "react";
+import { CaixaDeBusca } from "@/components/ui/caixa-de-busca";
 import { Campo } from "@/components/ui/campo";
 import { estiloBotao, estiloCampo } from "@/components/ui/estilos";
 import {
@@ -169,6 +170,7 @@ export function FormularioNovaNegociacao({ ufs }: { ufs: string[] }) {
   }
 
   const modeloAchado = modelos.some((m) => m.name === textoModelo);
+  const nomesDosModelos = useMemo(() => modelos.map((m) => m.name), [modelos]);
 
   return (
     <form action={acao} noValidate>
@@ -304,27 +306,21 @@ export function FormularioNovaNegociacao({ ufs }: { ufs: string[] }) {
                 buscando === "modelos"
                   ? "Carregando modelos…"
                   : textoModelo && !modeloAchado
-                    ? "Escolha um modelo da lista que aparece ao digitar."
+                    ? "Escolha um modelo da lista."
                     : modelos.length
-                      ? `${modelos.length} modelos: digite parte do nome`
+                      ? `${modelos.length} modelos. Digite parte do nome para filtrar.`
                       : undefined
               }
             >
-              <input
+              <CaixaDeBusca
                 id="fipe_modelo"
-                list="lista-modelos"
-                autoComplete="off"
-                value={textoModelo}
-                onChange={(e) => escolherModelo(e.target.value)}
+                opcoes={nomesDosModelos}
+                valor={textoModelo}
+                onEscolher={escolherModelo}
                 disabled={modelos.length === 0}
-                aria-invalid={invalido("veiculo_modelo")}
-                className={estiloCampo}
+                invalido={invalido("veiculo_modelo")}
+                placeholder={modelos.length ? "Toque para ver a lista ou digite" : undefined}
               />
-              <datalist id="lista-modelos">
-                {modelos.map((m) => (
-                  <option key={m.code} value={m.name} />
-                ))}
-              </datalist>
             </Campo>
             <Campo id="fipe_ano" rotulo="Ano do modelo" erro={erro("veiculo_ano_modelo")}>
               <select

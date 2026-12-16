@@ -151,7 +151,7 @@ export function EditorDeFaixas({
           Nenhum plano serve para esta categoria: sem mensalidade, a faixa não cota.
         </p>
       )}
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[56rem] border-collapse text-sm">
           <thead>
             <tr className="border-b border-areia-300 text-left text-xs text-prata-600">

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { CabecalhoDePagina } from "@/components/ui/cabecalho-de-pagina";
 import { estiloBotao } from "@/components/ui/estilos";
 import { obterSessao } from "@/lib/auth/sessao";
@@ -8,6 +7,7 @@ import { MENSAGENS_FORA_DA_TABELA, type MotivoForaDaTabela } from "@/lib/cotacao
 import { hojeEmSaoPaulo } from "@/lib/cotacao/servidor";
 import { quando } from "@/lib/datas";
 import { formatarAnoModelo, formatarCentavos } from "@/lib/formatos";
+import { enviarPropostaPeloWhatsapp, origemDoApp } from "@/lib/whatsapp";
 import { HistoricoDeCotacoes, type ItemDoHistorico } from "./historico";
 
 export const metadata: Metadata = { title: "Cotações" };
@@ -50,10 +50,7 @@ export default async function PaginaCotacoes() {
   const hoje = hojeEmSaoPaulo();
 
   // Endereço público da proposta, para mandar ao cliente pelo WhatsApp.
-  const cabecalhos = await headers();
-  const host = cabecalhos.get("x-forwarded-host") ?? cabecalhos.get("host");
-  const protocolo = cabecalhos.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
-  const origem = host ? `${protocolo}://${host}` : "";
+  const origem = await origemDoApp();
 
   // RLS: o vendedor vê as que gerou; o admin vê as da equipe toda.
   const { data, error } = await supabase
@@ -71,7 +68,6 @@ export default async function PaginaCotacoes() {
     const n = c.negociacoes;
     const cliente = n?.cliente_nome ?? "Negociação não encontrada";
     const proposta = c.status === "ok" ? `/proposta/${c.token_publico}` : null;
-    const primeiroNome = cliente.split(" ")[0];
     return {
       id: c.id,
       numero: c.numero,
@@ -98,9 +94,7 @@ export default async function PaginaCotacoes() {
       proposta,
       whatsapp:
         proposta && n?.cliente_celular
-          ? `https://wa.me/55${n.cliente_celular}?text=${encodeURIComponent(
-              `Olá, ${primeiroNome}! Segue a sua proposta de proteção veicular da AEGIS Seguros: ${origem}${proposta}`,
-            )}`
+          ? enviarPropostaPeloWhatsapp(n.cliente_celular, cliente, `${origem}${proposta}`)
           : null,
     };
   });

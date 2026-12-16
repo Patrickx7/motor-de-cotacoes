@@ -18,7 +18,7 @@ const SECOES: SecaoDoMenu[] = [
     titulo: "Negociações",
     itens: [
       { href: "/negociacoes", rotulo: "Funil", icone: "funil" },
-      { href: "/negociacoes/nova", rotulo: "Nova negociação", icone: "nova" },
+      { href: "/negociacoes/nova", rotulo: "Nova negociação", rotuloCurto: "Nova", icone: "nova" },
       { href: "/cotacoes", rotulo: "Cotações", icone: "cotacoes" },
     ],
   },
@@ -44,6 +44,7 @@ const CONFIGURACAO: SecaoDoMenu = {
 const CONFIGURACAO_NO_CELULAR: ItemDoMenu = {
   href: "/configuracao",
   rotulo: "Configuração",
+  rotuloCurto: "Ajustes",
   icone: "configuracao",
 };
 
