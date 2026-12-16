@@ -63,7 +63,7 @@ export function FormularioEntrar() {
       <button
         type="submit"
         disabled={enviando}
-        className="h-11 rounded-lg bg-marinho-900 font-semibold text-white transition hover:bg-marinho-800 disabled:cursor-wait disabled:opacity-70"
+        className="mt-1 h-12 rounded-lg bg-marinho-950 font-semibold text-white transition hover:bg-marinho-800 disabled:cursor-wait disabled:opacity-70"
       >
         {enviando ? "Entrando…" : "Entrar"}
       </button>
