@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { CabecalhoDePagina } from "@/components/ui/cabecalho-de-pagina";
-import { estiloBotao } from "@/components/ui/estilos";
+import { estiloBotao, estiloEtiqueta } from "@/components/ui/estilos";
+import { cotarNegociacao, SEM_AJUSTES } from "@/lib/cotacao/servidor";
+import { Cotador } from "./cotador";
 import { IconeWhatsapp } from "@/components/ui/icone-whatsapp";
 import { obterSessao } from "@/lib/auth/sessao";
 import { formatarAnoModelo, formatarCelular, formatarCentavos } from "@/lib/formatos";
@@ -60,6 +62,15 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
 
   const whatsapp = `https://wa.me/55${n.cliente_celular}`;
 
+  const [cotada, { data: cotacoes }] = await Promise.all([
+    cotarNegociacao(supabase, id, SEM_AJUSTES),
+    supabase
+      .from("cotacoes")
+      .select("id, numero, criada_em, status, motivo, plano_escolhido, mensalidade_escolhida_centavos, valida_ate, token_publico, resultado")
+      .eq("negociacao_id", id)
+      .order("numero", { ascending: false }),
+  ]);
+
   return (
     <>
       <CabecalhoDePagina
@@ -95,6 +106,78 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
           <Item rotulo="Circula em">{n.veiculo_uf}</Item>
         </Bloco>
       </div>
+
+      <section className="mt-14">
+        <p className={estiloEtiqueta}>Cotação</p>
+        <h2 className="mt-2 mb-6 text-2xl font-semibold tracking-tight text-marinho-950">
+          Planos para este veículo
+        </h2>
+        {cotada ? (
+          <Cotador negociacaoId={id} inicial={cotada.resultado} />
+        ) : (
+          <p className="text-prata-600">Não consegui cotar esta negociação.</p>
+        )}
+      </section>
+
+      {cotacoes && cotacoes.length > 0 && (
+        <section className="mt-14">
+          <p className={estiloEtiqueta}>Histórico</p>
+          <h2 className="mt-2 mb-4 text-2xl font-semibold tracking-tight text-marinho-950">Cotações geradas</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[40rem] text-left text-sm">
+              <thead className="border-b border-prata-300 text-prata-600">
+                <tr>
+                  <th className="py-2 pr-4 font-medium">Nº</th>
+                  <th className="py-2 pr-4 font-medium">Gerada em</th>
+                  <th className="py-2 pr-4 font-medium">Plano</th>
+                  <th className="py-2 pr-4 text-right font-medium">Mensalidade</th>
+                  <th className="py-2 pr-4 font-medium">Válida até</th>
+                  <th className="py-2 font-medium">
+                    <span className="sr-only">Proposta</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {cotacoes.map((c) => {
+                  const nomePlano =
+                    (c.resultado as { planos?: { plano: string; nome: string }[] }).planos?.find(
+                      (p) => p.plano === c.plano_escolhido,
+                    )?.nome ?? null;
+                  return (
+                    <tr key={c.id} className="border-b border-prata-200">
+                      <td className="py-3 pr-4 tabular-nums">{c.numero}</td>
+                      <td className="py-3 pr-4 tabular-nums">{data.format(new Date(c.criada_em))}</td>
+                      <td className="py-3 pr-4">
+                        {c.status === "ok" ? nomePlano : <span className="text-prata-600">Fora da tabela</span>}
+                      </td>
+                      <td className="py-3 pr-4 text-right tabular-nums">
+                        {c.mensalidade_escolhida_centavos !== null
+                          ? formatarCentavos(c.mensalidade_escolhida_centavos)
+                          : "—"}
+                      </td>
+                      <td className="py-3 pr-4 tabular-nums">
+                        {c.valida_ate ? String(c.valida_ate).split("-").reverse().join("/") : "—"}
+                      </td>
+                      <td className="py-3 text-right">
+                        {c.status === "ok" && (
+                          <a
+                            href={`/proposta/${c.token_publico}`}
+                            target="_blank"
+                            rel="noopener"
+                            className={estiloBotao.discreto}
+                          >
+                            Abrir proposta
+                          </a>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </>
   );
 }
