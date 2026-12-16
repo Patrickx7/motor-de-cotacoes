@@ -3,11 +3,10 @@
 dados.json
 *.pdf
 
-# Variáveis de ambiente e chaves
-.env
-.env*.local
-.env.production
-.env.development
+# Variáveis de ambiente e chaves (o .env.example, sem valores secretos, pode ir)
+.env*
+!.env.example
+*.pem
 
 # Dependências
 node_modules/
