@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { CabecalhoDePagina } from "@/components/ui/cabecalho-de-pagina";
+import { estiloBotao } from "@/components/ui/estilos";
 import { obterSessao } from "@/lib/auth/sessao";
 
 export const metadata: Metadata = { title: "Início" };
@@ -10,13 +13,15 @@ export default async function PaginaInicio() {
   const primeiroNome = perfil.nome.split(" ")[0];
 
   return (
-    <section>
-      <h1 className="text-2xl font-semibold text-marinho-950">Olá, {primeiroNome}</h1>
-      <p className="mt-1 text-prata-600">
-        {perfil.papel === "admin"
-          ? "Você entrou como administrador."
-          : "Você entrou como vendedor."}
-      </p>
-    </section>
+    <CabecalhoDePagina
+      etiqueta="Início"
+      titulo={`Olá, ${primeiroNome}`}
+      descricao="Comece uma negociação: cadastre o cliente e o veículo e siga para a cotação."
+      acoes={
+        <Link href="/negociacoes/nova" className={estiloBotao.primario}>
+          Nova negociação
+        </Link>
+      }
+    />
   );
 }
