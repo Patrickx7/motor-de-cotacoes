@@ -6,7 +6,7 @@ import { estiloBotao, estiloCampo } from "@/components/ui/estilos";
 import type { PlanoCotado, ResultadoCotacao, ResultadoOk } from "@/lib/cotacao";
 import type { Ajustes } from "@/lib/cotacao/servidor";
 import { formatarCentavos, lerReaisEmCentavos } from "@/lib/formatos";
-import { gerarCotacao, simularCotacao } from "./acoes";
+import { gerarCotacao, moverEtapa, simularCotacao } from "./acoes";
 
 const CUPONS = [null, 5, 10, 15] as const;
 const COLUNAS = { 1: "md:grid-cols-1", 2: "md:grid-cols-2", 3: "md:grid-cols-3" } as const;
@@ -26,11 +26,13 @@ function textoParticipacao(r: ResultadoOk) {
 function ColunaDoPlano({
   plano,
   ocupado,
+  destacarAdicionais,
   aoEscolher,
   aoMarcarAdicional,
 }: {
   plano: PlanoCotado;
   ocupado: boolean;
+  destacarAdicionais: boolean;
   aoEscolher: () => void;
   aoMarcarAdicional: (adicional: string) => void;
 }) {
@@ -38,7 +40,9 @@ function ColunaDoPlano({
   return (
     <div
       className={`flex flex-col border-t-2 px-5 pt-5 pb-6 transition ${
-        plano.selecionado ? "border-dourado-400 bg-white" : "border-transparent"
+        plano.selecionado
+          ? "border-dourado-400 bg-white"
+          : "border-transparent hover:border-dourado-200 hover:bg-white/70"
       }`}
     >
       <h3 className="text-lg font-semibold text-marinho-950">{plano.nome}</h3>
@@ -86,8 +90,13 @@ function ColunaDoPlano({
       </ul>
 
       {plano.adicionais_oferecidos.length > 0 && (
-        <>
-          <h4 className="mt-6 text-xs font-semibold tracking-[0.2em] text-marinho-700 uppercase">Adicionais</h4>
+        <div
+          id={`adicionais-${plano.plano}`}
+          className={`-mx-3 mt-4 scroll-mt-24 rounded-lg px-3 pt-2 pb-1 transition-colors duration-700 ${
+            destacarAdicionais ? "bg-dourado-50 ring-1 ring-dourado-200" : "ring-0"
+          }`}
+        >
+          <h4 className="text-xs font-semibold tracking-[0.2em] text-marinho-700 uppercase">Adicionais</h4>
           <ul className="mt-2 text-sm">
             {plano.adicionais_oferecidos.map((a) => (
               <li key={a.id}>
@@ -104,13 +113,22 @@ function ColunaDoPlano({
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
     </div>
   );
 }
 
-export function Cotador({ negociacaoId, inicial }: { negociacaoId: string; inicial: ResultadoCotacao }) {
+export function Cotador({
+  negociacaoId,
+  inicial,
+  foraRegistrada,
+}: {
+  negociacaoId: string;
+  inicial: ResultadoCotacao;
+  /** A última cotação fora da tabela já gravada nesta negociação (número e quando). */
+  foraRegistrada: { numero: number; em: string } | null;
+}) {
   const router = useRouter();
   const [resultado, setResultado] = useState(inicial);
   const [ajustes, setAjustes] = useState<Ajustes>({ plano: null, adicionais: {}, adesoes: {}, cupom_pct: null });
@@ -119,6 +137,8 @@ export function Cotador({ negociacaoId, inicial }: { negociacaoId: string; inici
   const [adesaoTexto, setAdesaoTexto] = useState("");
   const [calculando, iniciarCalculo] = useTransition();
   const [gerando, iniciarGeracao] = useTransition();
+  const [destaque, setDestaque] = useState<string | null>(null);
+  const [encerrando, iniciarEncerramento] = useTransition();
   const pedido = useRef(0);
 
   /** Pede o recálculo ao servidor; se o motor recusar (ex.: adicionais em conflito), volta atrás. */
@@ -165,6 +185,16 @@ export function Cotador({ negociacaoId, inicial }: { negociacaoId: string; inici
   }
 
   if (resultado.status === "fora_da_tabela") {
+    const registrada = foraRegistrada ?? (gerada ? { numero: gerada, em: null } : null);
+    const motivo = `Fora da tabela: ${resultado.mensagem}`;
+    const encerrarComoPerdida = () => {
+      setAviso(null);
+      iniciarEncerramento(async () => {
+        const r = await moverEtapa(negociacaoId, "perdida", motivo);
+        if (!r.ok) setAviso(r.erro);
+        else router.refresh();
+      });
+    };
     return (
       <div className="border-l-2 border-dourado-400 bg-white px-5 py-4">
         <p className="font-semibold text-marinho-950">Fora da tabela: {resultado.mensagem}</p>
@@ -174,13 +204,36 @@ export function Cotador({ negociacaoId, inicial }: { negociacaoId: string; inici
           {resultado.teto_centavos !== null && ` · a tabela vai até ${formatarCentavos(resultado.teto_centavos)}`}
           {resultado.cobre_desde !== null && ` · cobre veículos a partir de ${resultado.cobre_desde}`}
         </p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={gerar} disabled={gerando} className={estiloBotao.secundario}>
-            {gerando ? "Registrando…" : "Registrar cotação fora da tabela"}
-          </button>
-          {gerada && <span className="text-sm text-marinho-800">Cotação nº {gerada} registrada.</span>}
-          {aviso && <span className="text-sm text-red-700">{aviso}</span>}
-        </div>
+
+        {registrada ? (
+          <>
+            <p className="mt-4 text-sm text-marinho-900">
+              Registrada como <strong className="font-semibold">cotação nº {registrada.numero}</strong>
+              {registrada.em && ` em ${registrada.em}`}. Ela fica no histórico abaixo, sem planos.
+            </p>
+            <p className="mt-1 text-sm text-prata-600">
+              Sem plano para este veículo, a negociação não tem como seguir para a venda.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={encerrarComoPerdida} disabled={encerrando} className={estiloBotao.secundario}>
+                {encerrando ? "Encerrando…" : "Marcar negociação como perdida"}
+              </button>
+              {aviso && <span className="text-sm text-red-700">{aviso}</span>}
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="mt-4 text-sm text-prata-600">
+              Registre para deixar no histórico que o veículo foi cotado e não tem cobertura.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={gerar} disabled={gerando} className={estiloBotao.secundario}>
+                {gerando ? "Registrando…" : "Registrar cotação fora da tabela"}
+              </button>
+              {aviso && <span className="text-sm text-red-700">{aviso}</span>}
+            </div>
+          </>
+        )}
       </div>
     );
   }
@@ -192,6 +245,13 @@ export function Cotador({ negociacaoId, inicial }: { negociacaoId: string; inici
     const adesao = ajustes.adesoes[plano];
     setAdesaoTexto(adesao !== undefined ? formatarCentavos(adesao).replace("R$ ", "") : "");
     recalcular({ ...ajustes, plano });
+
+    // Leva a tela, com calma, até os adicionais do plano escolhido (ou aos ajustes, se não houver).
+    const alvo = document.getElementById(`adicionais-${plano}`) ?? document.getElementById("ajustes");
+    const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    alvo?.scrollIntoView({ behavior: semMovimento ? "auto" : "smooth", block: "center" });
+    setDestaque(plano);
+    window.setTimeout(() => setDestaque((atual) => (atual === plano ? null : atual)), 1600);
   }
 
   function marcarAdicional(plano: string, adicional: string) {
@@ -254,13 +314,14 @@ export function Cotador({ negociacaoId, inicial }: { negociacaoId: string; inici
             key={p.plano}
             plano={p}
             ocupado={calculando}
+            destacarAdicionais={destaque === p.plano}
             aoEscolher={() => escolherPlano(p.plano)}
             aoMarcarAdicional={(a) => marcarAdicional(p.plano, a)}
           />
         ))}
       </div>
 
-      <div className="mt-8 grid gap-6 sm:grid-cols-2">
+      <div id="ajustes" className="mt-8 grid scroll-mt-24 gap-6 sm:grid-cols-2">
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium text-marinho-800">Cupom de desconto</legend>
           <div className="inline-flex rounded-lg border border-prata-300 bg-white p-1">

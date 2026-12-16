@@ -6,13 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { estiloBotao, estiloCampo } from "@/components/ui/estilos";
 import { formatarCentavos } from "@/lib/formatos";
-import { ETAPAS, type Etapa } from "@/lib/funil";
+import { COR_DA_ETAPA as COR, COR_DA_SITUACAO as TOM, ETAPAS, type Etapa, type Situacao } from "@/lib/funil";
 import { moverEtapa } from "./[id]/acoes";
-
-export interface Situacao {
-  tom: "neutro" | "atencao" | "alerta" | "perda";
-  texto: string;
-}
 
 export interface ItemDoQuadro {
   id: string;
@@ -30,22 +25,6 @@ export interface ItemDoQuadro {
   vendedorId: string;
   vendedor: string | null;
 }
-
-/** Cor de cada etapa: marinho nas abertas (do claro ao escuro), dourado na venda, vermelho apagado na perda. */
-const COR: Record<Etapa, { fio: string; ponto: string; descricao: string }> = {
-  novo_lead: { fio: "border-t-prata-400", ponto: "bg-prata-400", descricao: "Primeiro contato, ainda sem cotação" },
-  cotacao: { fio: "border-t-marinho-400", ponto: "bg-marinho-400", descricao: "Cotação gerada e proposta enviada" },
-  em_negociacao: { fio: "border-t-marinho-700", ponto: "bg-marinho-700", descricao: "Conversando para fechar" },
-  venda: { fio: "border-t-dourado-400", ponto: "bg-dourado-400", descricao: "Negócio fechado" },
-  perdida: { fio: "border-t-[#b4574e]", ponto: "bg-[#b4574e]", descricao: "Encerrada sem venda" },
-};
-
-const TOM: Record<Situacao["tom"], string> = {
-  neutro: "bg-creme-200 text-marinho-800",
-  atencao: "bg-dourado-100 text-dourado-700",
-  alerta: "bg-red-50 text-red-800",
-  perda: "bg-red-50 text-red-800",
-};
 
 const semAcento = (t: string) =>
   t

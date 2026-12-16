@@ -114,7 +114,14 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
             novo, volte a etapa no funil.
           </p>
         ) : cotada ? (
-          <Cotador negociacaoId={id} inicial={cotada.resultado} />
+          <Cotador
+            negociacaoId={id}
+            inicial={cotada.resultado}
+            foraRegistrada={(() => {
+              const fora = cotacoes?.find((c) => c.status === "fora_da_tabela");
+              return fora ? { numero: fora.numero, em: data.format(new Date(fora.criada_em)) } : null;
+            })()}
+          />
         ) : (
           <p className="text-prata-600">Não consegui cotar esta negociação.</p>
         )}

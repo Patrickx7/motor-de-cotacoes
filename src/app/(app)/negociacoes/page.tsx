@@ -5,16 +5,12 @@ import { estiloBotao } from "@/components/ui/estilos";
 import { obterSessao } from "@/lib/auth/sessao";
 import { hojeEmSaoPaulo } from "@/lib/cotacao/servidor";
 import { formatarAnoModelo, formatarCentavos } from "@/lib/formatos";
-import type { Etapa } from "@/lib/funil";
-import { QuadroDoFunil, type ItemDoQuadro, type Situacao } from "./quadro";
+import { quando } from "@/lib/datas";
+import { situacaoDaNegociacao, type Etapa } from "@/lib/funil";
+import { QuadroDoFunil, type ItemDoQuadro } from "./quadro";
 
 export const metadata: Metadata = { title: "Funil de vendas" };
 export const instant = false;
-
-const FUSO = "America/Sao_Paulo";
-const diaSP = new Intl.DateTimeFormat("en-CA", { timeZone: FUSO });
-const hora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: FUSO });
-const diaMes = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", timeZone: FUSO });
 
 interface Linha {
   id: string;
@@ -35,36 +31,6 @@ interface Linha {
     valida_ate: string | null;
     token_publico: string;
   }[];
-}
-
-/** Dias entre duas datas "AAAA-MM-DD" (b − a). */
-function diasEntre(a: string, b: string) {
-  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
-}
-
-/** "Hoje, 10:20", "Ontem, 16:30" ou "15 de dez., 10:20". */
-function quando(iso: string, hoje: string) {
-  const data = new Date(iso);
-  const dias = diasEntre(diaSP.format(data), hoje);
-  const dia = dias === 0 ? "Hoje" : dias === 1 ? "Ontem" : diaMes.format(data).replace(" de ", " ").replace(".", "");
-  return `${dia}, ${hora.format(data)}`;
-}
-
-/** A situação da proposta, com dados reais: validade da última cotação, ou a falta dela. */
-function situacao(l: Linha, hoje: string): Situacao | null {
-  if (l.etapa === "perdida") return l.motivo_perda ? { tom: "perda", texto: l.motivo_perda } : null;
-  if (l.etapa === "venda") return null;
-  const ultima = l.cotacoes.filter((c) => c.status === "ok").sort((a, b) => b.numero - a.numero)[0];
-  if (!ultima) {
-    const fora = l.cotacoes.some((c) => c.status === "fora_da_tabela");
-    return { tom: "neutro", texto: fora ? "Fora da tabela" : "Sem cotação" };
-  }
-  if (!ultima.valida_ate) return null;
-  const faltam = diasEntre(hoje, ultima.valida_ate);
-  if (faltam < 0) return { tom: "alerta", texto: "Proposta vencida" };
-  if (faltam === 0) return { tom: "atencao", texto: "Proposta vence hoje" };
-  if (faltam <= 2) return { tom: "atencao", texto: `Proposta vence em ${faltam} ${faltam === 1 ? "dia" : "dias"}` };
-  return null;
 }
 
 export default async function PaginaFunil() {
@@ -95,7 +61,7 @@ export default async function PaginaFunil() {
       mensalidadeCentavos: ultima?.mensalidade_escolhida_centavos ?? null,
       mensalidade: ultima?.mensalidade_escolhida_centavos != null ? formatarCentavos(ultima.mensalidade_escolhida_centavos) : null,
       proposta: ultima ? `/proposta/${ultima.token_publico}` : null,
-      situacao: situacao(l, hoje),
+      situacao: situacaoDaNegociacao(l, hoje),
       quando: quando(l.atualizada_em, hoje),
       vendedorId: l.vendedor_id,
       vendedor: l.perfis?.nome ?? null,
