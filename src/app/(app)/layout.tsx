@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { sair } from "@/app/entrar/acoes";
 import { obterSessao } from "@/lib/auth/sessao";
-import { AreaDoConteudo, MenuInferior, MenuLateral, type SecaoDoMenu } from "./navegacao";
+import { AreaDoConteudo, MenuInferior, MenuLateral, type ItemDoMenu, type SecaoDoMenu } from "./navegacao";
 
 // Tudo aqui depende de quem está logado: não há casca estática útil para
 // pré-renderizar, então a área logada renderiza a cada requisição.
@@ -12,7 +12,6 @@ export const instant = false;
 const NOME_DO_PAPEL = { admin: "Administrador", vendedor: "Vendedor" } as const;
 
 // Só entram no menu as telas que já existem (nada de link para tela vazia).
-// A seção Configuração entra quando as telas do administrador existirem.
 const SECOES: SecaoDoMenu[] = [
   { titulo: "Principal", itens: [{ href: "/", rotulo: "Início", icone: "inicio" }] },
   {
@@ -23,6 +22,40 @@ const SECOES: SecaoDoMenu[] = [
     ],
   },
 ];
+
+// Só o administrador vê (e cada página da Configuração confere de novo no servidor).
+const CONFIGURACAO: SecaoDoMenu = {
+  titulo: "Configuração",
+  itens: [
+    { href: "/configuracao/regionais", rotulo: "Regionais e bases", icone: "regioes", ativoEm: ["/configuracao/bases"] },
+    {
+      href: "/configuracao/planos",
+      rotulo: "Planos e serviços",
+      icone: "produtos",
+      ativoEm: ["/configuracao/servicos", "/configuracao/adicionais"],
+    },
+    { href: "/configuracao/tabelas", rotulo: "Tabelas de preço", icone: "tabelas" },
+    { href: "/configuracao/usuarios", rotulo: "Usuários", icone: "usuarios" },
+  ],
+};
+
+// No celular a barra de baixo tem pouco espaço: a Configuração vira um item só.
+const CONFIGURACAO_NO_CELULAR: ItemDoMenu = {
+  href: "/configuracao",
+  rotulo: "Configuração",
+  icone: "configuracao",
+};
+
+async function MenuDoComputador() {
+  const { perfil } = await obterSessao();
+  return <MenuLateral secoes={perfil.papel === "admin" ? [...SECOES, CONFIGURACAO] : SECOES} />;
+}
+
+async function MenuDoCelular() {
+  const { perfil } = await obterSessao();
+  const itens = SECOES.flatMap((s) => s.itens);
+  return <MenuInferior itens={perfil.papel === "admin" ? [...itens, CONFIGURACAO_NO_CELULAR] : itens} />;
+}
 
 function Logo({ className }: { className: string }) {
   return (
@@ -82,7 +115,9 @@ export default function LayoutDoApp({ children }: LayoutProps<"/">) {
         />
         <div className="relative -mx-3 flex flex-col gap-10">
           <Logo className="ml-3 h-auto w-36" />
-          <MenuLateral secoes={SECOES} />
+          <Suspense fallback={<MenuLateral secoes={SECOES} />}>
+            <MenuDoComputador />
+          </Suspense>
         </div>
         <div className="relative border-t border-marinho-800 pt-5">
           <Suspense fallback={<div className="h-9 animate-pulse rounded bg-marinho-900" />}>
@@ -101,7 +136,9 @@ export default function LayoutDoApp({ children }: LayoutProps<"/">) {
         <Suspense fallback={<CarregandoConteudo />}>{children}</Suspense>
       </AreaDoConteudo>
 
-      <MenuInferior secoes={SECOES} />
+      <Suspense fallback={<MenuInferior itens={SECOES.flatMap((s) => s.itens)} />}>
+        <MenuDoCelular />
+      </Suspense>
     </div>
   );
 }

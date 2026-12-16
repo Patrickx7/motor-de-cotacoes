@@ -1,6 +1,16 @@
 "use client";
 
-import { Kanban, PlusCircle, SquaresFour, type Icon } from "@phosphor-icons/react";
+import {
+  GearSix,
+  Kanban,
+  MapTrifold,
+  PlusCircle,
+  SquaresFour,
+  Stack,
+  Table,
+  UsersThree,
+  type Icon,
+} from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,12 +19,19 @@ const ICONES = {
   inicio: SquaresFour,
   funil: Kanban,
   nova: PlusCircle,
+  regioes: MapTrifold,
+  produtos: Stack,
+  tabelas: Table,
+  usuarios: UsersThree,
+  configuracao: GearSix,
 } satisfies Record<string, Icon>;
 
 export interface ItemDoMenu {
   href: string;
   rotulo: string;
   icone: keyof typeof ICONES;
+  /** Outros endereços em que o item também fica ativo (as abas da mesma seção). */
+  ativoEm?: string[];
 }
 
 export interface SecaoDoMenu {
@@ -28,9 +45,10 @@ function confere(caminho: string, href: string) {
 
 /** O item ativo é o mais específico: em /negociacoes/nova, "Nova negociação", não "Funil". */
 function itemAtivo(caminho: string, itens: ItemDoMenu[]) {
-  return itens
-    .filter((i) => confere(caminho, i.href))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const candidatos = itens.flatMap((i) =>
+    [i.href, ...(i.ativoEm ?? [])].filter((h) => confere(caminho, h)).map((h) => ({ item: i.href, tamanho: h.length })),
+  );
+  return candidatos.sort((a, b) => b.tamanho - a.tamanho)[0]?.item;
 }
 
 /** Menu lateral (computador): seções com título; o ativo ganha moldura dourada. */
@@ -79,8 +97,7 @@ export function MenuLateral({ secoes }: { secoes: SecaoDoMenu[] }) {
 }
 
 /** Barra de baixo (celular): os mesmos itens, ícone sobre o nome. */
-export function MenuInferior({ secoes }: { secoes: SecaoDoMenu[] }) {
-  const itens = secoes.flatMap((s) => s.itens);
+export function MenuInferior({ itens }: { itens: ItemDoMenu[] }) {
   const ativo = itemAtivo(usePathname(), itens);
   return (
     <nav
@@ -110,11 +127,12 @@ export function MenuInferior({ secoes }: { secoes: SecaoDoMenu[] }) {
 
 // Telas que usam a largura toda (o funil, com 5 colunas). As outras ficam
 // estreitas e centralizadas, que é melhor para ler e preencher.
-const LARGURA_TOTAL = ["/negociacoes"];
+const LARGURA_TOTAL = [/^\/negociacoes$/, /^\/configuracao\/tabelas\/[^/]+$/];
 
 /** A área do conteúdo, com a largura decidida pelo endereço. */
 export function AreaDoConteudo({ children }: { children: React.ReactNode }) {
-  const larga = LARGURA_TOTAL.includes(usePathname());
+  const caminho = usePathname();
+  const larga = LARGURA_TOTAL.some((r) => r.test(caminho));
   return (
     <main
       className={`mx-auto w-full px-4 pt-8 pb-28 sm:px-8 lg:pt-12 lg:pb-12 ${larga ? "max-w-[100rem]" : "max-w-5xl"}`}
