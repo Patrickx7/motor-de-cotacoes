@@ -7,6 +7,8 @@ dados.json
 .env*
 !.env.example
 *.pem
+# Senhas dos usuários de teste (geradas por npm run db:usuarios)
+*.local.md
 
 # Dependências
 node_modules/
@@ -38,3 +40,6 @@ pnpm-debug.log*
 Thumbs.db
 .idea/
 .vscode/
+
+# Configuração local do Claude Code
+.claude/

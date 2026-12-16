@@ -1,26 +1,52 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Identidade da AEGIS Seguros: azul-marinho, prata e dourado. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-marinho-50: #eef2f8;
+  --color-marinho-100: #d6deeb;
+  --color-marinho-200: #aebdd6;
+  --color-marinho-300: #7f96bb;
+  --color-marinho-400: #536f9c;
+  --color-marinho-500: #36527f;
+  --color-marinho-600: #263f66;
+  --color-marinho-700: #1b2f50;
+  --color-marinho-800: #12213b;
+  --color-marinho-900: #0b1629;
+  --color-marinho-950: #050d1c;
+
+  --color-dourado-50: #fbf6ea;
+  --color-dourado-100: #f4e7c6;
+  --color-dourado-200: #e9d193;
+  --color-dourado-300: #dcb862;
+  --color-dourado-400: #cfa443;
+  --color-dourado-500: #b98b2e;
+  --color-dourado-600: #956c24;
+  --color-dourado-700: #6f5020;
+
+  --color-prata-50: #f7f8fa;
+  --color-prata-100: #eef0f4;
+  --color-prata-200: #dde1e8;
+  --color-prata-300: #c3c9d3;
+  --color-prata-400: #9aa3b1;
+  --color-prata-500: #737d8d;
+  --color-prata-600: #575f6d;
+  --color-prata-700: #424854;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-prata-50);
+  color: var(--color-marinho-950);
+}
+
+/* Foco visível em toda a interface (teclado). */
+:focus-visible {
+  outline: 2px solid var(--color-dourado-400);
+  outline-offset: 2px;
 }
