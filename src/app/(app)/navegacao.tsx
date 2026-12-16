@@ -5,6 +5,7 @@ import {
   Kanban,
   MapTrifold,
   PlusCircle,
+  Receipt,
   SquaresFour,
   Stack,
   Table,
@@ -19,6 +20,7 @@ const ICONES = {
   inicio: SquaresFour,
   funil: Kanban,
   nova: PlusCircle,
+  cotacoes: Receipt,
   regioes: MapTrifold,
   produtos: Stack,
   tabelas: Table,
@@ -127,7 +129,7 @@ export function MenuInferior({ itens }: { itens: ItemDoMenu[] }) {
 
 // Telas que usam a largura toda (o funil, com 5 colunas). As outras ficam
 // estreitas e centralizadas, que é melhor para ler e preencher.
-const LARGURA_TOTAL = [/^\/negociacoes$/, /^\/configuracao\/tabelas\/[^/]+$/];
+const LARGURA_TOTAL = [/^\/negociacoes$/, /^\/cotacoes$/, /^\/configuracao\/tabelas\/[^/]+$/];
 
 /** A área do conteúdo, com a largura decidida pelo endereço. */
 export function AreaDoConteudo({ children }: { children: React.ReactNode }) {

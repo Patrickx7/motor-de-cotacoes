@@ -19,6 +19,7 @@ const SECOES: SecaoDoMenu[] = [
     itens: [
       { href: "/negociacoes", rotulo: "Funil", icone: "funil" },
       { href: "/negociacoes/nova", rotulo: "Nova negociação", icone: "nova" },
+      { href: "/cotacoes", rotulo: "Cotações", icone: "cotacoes" },
     ],
   },
 ];
