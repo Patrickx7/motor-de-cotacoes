@@ -66,7 +66,7 @@ export default function PaginaEntrar({ searchParams }: PageProps<"/entrar">) {
           <p className="text-xs font-semibold tracking-[0.28em] text-dourado-300 uppercase">
             Área do consultor
           </p>
-          <h1 className="mt-4 text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+          <h1 className="mt-4 text-4xl leading-[1.05] font-semibold tracking-[-0.03em] sm:text-5xl lg:text-6xl">
             Da cotação à proposta <span className="text-dourado-300">em poucos minutos.</span>
           </h1>
 
@@ -90,7 +90,7 @@ export default function PaginaEntrar({ searchParams }: PageProps<"/entrar">) {
 
       <section className="flex flex-1 items-center justify-center px-6 py-12 sm:px-10">
         <div className="w-full max-w-sm">
-          <h2 className="text-2xl font-semibold tracking-tight text-marinho-950">Entrar</h2>
+          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-marinho-950">Entrar</h2>
           <p className="mt-1.5 mb-8 text-sm text-prata-600">
             Use o e-mail e a senha que o administrador cadastrou para você.
           </p>

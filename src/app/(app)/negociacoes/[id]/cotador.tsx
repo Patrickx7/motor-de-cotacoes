@@ -45,7 +45,7 @@ function ColunaDoPlano({
       {plano.descricao && <p className="mt-0.5 text-sm text-prata-600">{plano.descricao}</p>}
 
       <p className={`mt-5 tabular-nums transition ${ocupado ? "opacity-50" : ""}`}>
-        <span className="text-3xl font-semibold tracking-tight text-marinho-950">
+        <span className="text-3xl font-[550] tracking-[-0.03em] text-marinho-950">
           {formatarCentavos(plano.mensalidade_final_centavos)}
         </span>
         <span className="ml-1 text-sm text-prata-600">/mês</span>
@@ -314,7 +314,7 @@ export function Cotador({ negociacaoId, inicial }: { negociacaoId: string; inici
         </div>
       </div>
 
-      <div className="sticky bottom-14 z-10 mt-10 flex flex-col gap-3 border-t border-prata-200 bg-prata-50/95 py-5 backdrop-blur sm:flex-row sm:items-center lg:bottom-0">
+      <div className="sticky bottom-14 z-10 mt-10 flex flex-col gap-3 border-t border-prata-200 bg-creme-50/95 py-5 backdrop-blur sm:flex-row sm:items-center lg:bottom-0">
         <div className="text-sm sm:mr-auto" aria-live="polite">
           {aviso ? (
             <span className="text-red-700">{aviso}</span>

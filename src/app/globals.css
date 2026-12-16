@@ -2,7 +2,7 @@
 
 /* Identidade da AEGIS Seguros: azul-marinho, prata e dourado. */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
 
   --color-marinho-50: #eef2f8;
@@ -26,6 +26,17 @@
   --color-dourado-600: #956c24;
   --color-dourado-700: #6f5020;
 
+  /* Fundo creme: o papel do sistema (claro, quente, sem competir com o marinho). */
+  --color-creme-50: #fcfbf8;
+  --color-creme-100: #f4f0e6;
+  --color-creme-200: #e9e2d2;
+  --color-creme-300: #d8cdb6;
+
+  /* Areia: cinza quente neutro, um degrau abaixo do fundo (colunas do funil). */
+  --color-areia-100: #f3f2ef;
+  --color-areia-200: #e7e5e0;
+  --color-areia-300: #d6d3cc;
+
   --color-prata-50: #f7f8fa;
   --color-prata-100: #eef0f4;
   --color-prata-200: #dde1e8;
@@ -41,8 +52,17 @@
 }
 
 body {
-  background: var(--color-prata-50);
+  background: var(--color-creme-50);
   color: var(--color-marinho-950);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01"; /* Inter: "a" e "1" mais limpos */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
 }
 
 /* Foco visível em toda a interface (teclado). */

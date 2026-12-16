@@ -5,20 +5,14 @@ import { CabecalhoDePagina } from "@/components/ui/cabecalho-de-pagina";
 import { estiloBotao, estiloEtiqueta } from "@/components/ui/estilos";
 import { cotarNegociacao, SEM_AJUSTES } from "@/lib/cotacao/servidor";
 import { Cotador } from "./cotador";
+import { EtapaDoFunil } from "./etapa";
+import { etapaEncerrada, nomeDaEtapa, type Etapa } from "@/lib/funil";
 import { IconeWhatsapp } from "@/components/ui/icone-whatsapp";
 import { obterSessao } from "@/lib/auth/sessao";
 import { formatarAnoModelo, formatarCelular, formatarCentavos } from "@/lib/formatos";
 
 export const metadata: Metadata = { title: "Negociação" };
 export const instant = false;
-
-const ETAPAS: Record<string, string> = {
-  novo_lead: "Novo lead",
-  cotacao: "Cotação",
-  em_negociacao: "Em negociação",
-  venda: "Venda",
-  perdida: "Perdida",
-};
 
 const TIPOS: Record<string, string> = { carro: "Carro", moto: "Moto", caminhao: "Caminhão" };
 
@@ -54,7 +48,7 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
   const { data: n } = await supabase
     .from("negociacoes")
     .select(
-      "numero, etapa, cliente_nome, cliente_celular, cliente_email, veiculo_tipo, veiculo_placa, veiculo_marca, veiculo_modelo, veiculo_ano_modelo, veiculo_valor_fipe_centavos, veiculo_codigo_fipe, veiculo_uf, criada_em",
+      "numero, etapa, motivo_perda, cliente_nome, cliente_celular, cliente_email, veiculo_tipo, veiculo_placa, veiculo_marca, veiculo_modelo, veiculo_ano_modelo, veiculo_valor_fipe_centavos, veiculo_codigo_fipe, veiculo_uf, criada_em",
     )
     .eq("id", id)
     .maybeSingle();
@@ -76,7 +70,7 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
       <CabecalhoDePagina
         etiqueta={`Negociação nº ${n.numero}`}
         titulo={n.cliente_nome}
-        descricao={`${ETAPAS[n.etapa] ?? n.etapa} · criada em ${data.format(new Date(n.criada_em))}`}
+        descricao={`${nomeDaEtapa(n.etapa)} · criada em ${data.format(new Date(n.criada_em))}`}
         acoes={
           <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={`${estiloBotao.secundario} gap-2`}>
             <IconeWhatsapp className="size-5 text-[#25D366]" />
@@ -84,6 +78,8 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
           </a>
         }
       />
+
+      <EtapaDoFunil negociacaoId={id} etapa={n.etapa as Etapa} motivoPerda={n.motivo_perda} />
 
       <div className="grid gap-10 lg:grid-cols-2">
         <Bloco titulo="Cliente">
@@ -109,10 +105,15 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
 
       <section className="mt-14">
         <p className={estiloEtiqueta}>Cotação</p>
-        <h2 className="mt-2 mb-6 text-2xl font-semibold tracking-tight text-marinho-950">
+        <h2 className="mt-2 mb-6 text-2xl font-semibold tracking-[-0.03em] text-marinho-950">
           Planos para este veículo
         </h2>
-        {cotada ? (
+        {etapaEncerrada(n.etapa) ? (
+          <p className="border-l-2 border-prata-300 bg-white px-5 py-4 text-marinho-800">
+            Negociação encerrada como <strong className="font-semibold">{nomeDaEtapa(n.etapa)}</strong>. Para cotar de
+            novo, volte a etapa no funil.
+          </p>
+        ) : cotada ? (
           <Cotador negociacaoId={id} inicial={cotada.resultado} />
         ) : (
           <p className="text-prata-600">Não consegui cotar esta negociação.</p>
@@ -122,7 +123,7 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
       {cotacoes && cotacoes.length > 0 && (
         <section className="mt-14">
           <p className={estiloEtiqueta}>Histórico</p>
-          <h2 className="mt-2 mb-4 text-2xl font-semibold tracking-tight text-marinho-950">Cotações geradas</h2>
+          <h2 className="mt-2 mb-4 text-2xl font-semibold tracking-[-0.03em] text-marinho-950">Cotações geradas</h2>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[40rem] text-left text-sm">
               <thead className="border-b border-prata-300 text-prata-600">

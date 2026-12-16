@@ -96,7 +96,7 @@ export default async function PaginaProposta({ params }: PageProps<"/proposta/[t
       : formatarCentavos(r.participacao.valor_centavos);
 
   return (
-    <main className="min-h-dvh bg-prata-100 py-0 sm:py-10 print:bg-white print:py-0">
+    <main className="min-h-dvh bg-creme-100 py-0 sm:py-10 print:bg-white print:py-0">
       <article className="mx-auto max-w-3xl bg-white shadow-sm sm:border sm:border-prata-200 print:max-w-none print:border-0 print:shadow-none print:[print-color-adjust:exact]">
         <header className="relative overflow-hidden bg-marinho-950 px-6 pt-7 pb-8 text-white sm:px-10 print:bg-marinho-950">
           <div
@@ -110,7 +110,7 @@ export default async function PaginaProposta({ params }: PageProps<"/proposta/[t
           <p className="relative mt-8 text-xs font-semibold tracking-[0.28em] text-dourado-300 uppercase">
             Proposta nº {data.numero}
           </p>
-          <h1 className="relative mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Proteção veicular para {n.cliente_nome.split(" ")[0]}</h1>
+          <h1 className="relative mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Proteção veicular para {n.cliente_nome.split(" ")[0]}</h1>
           <p className="relative mt-2 text-sm text-marinho-200">
             Emitida em {dataCurta(data.criada_em)}
             {data.valida_ate && ` · válida até ${dataCurta(data.valida_ate)}`}
@@ -126,7 +126,7 @@ export default async function PaginaProposta({ params }: PageProps<"/proposta/[t
         <section className="px-6 py-8 sm:px-10">
           <p className="text-sm text-prata-600">Plano {plano.nome}</p>
           <p className="mt-1 tabular-nums">
-            <span className="text-4xl font-semibold tracking-tight text-marinho-950 sm:text-5xl">
+            <span className="text-4xl font-[550] tracking-[-0.035em] text-marinho-950 sm:text-5xl">
               {formatarCentavos(plano.mensalidade_final_centavos)}
             </span>
             <span className="ml-1.5 text-prata-600">por mês</span>
@@ -187,7 +187,7 @@ export default async function PaginaProposta({ params }: PageProps<"/proposta/[t
           </ul>
         </Secao>
 
-        <footer className="border-t border-prata-200 bg-prata-50 px-6 py-7 sm:px-10 print:bg-white">
+        <footer className="border-t border-prata-200 bg-creme-50 px-6 py-7 sm:px-10 print:bg-white">
           <p className="text-sm text-prata-600">Seu consultor</p>
           <div className="mt-1 flex flex-wrap items-center justify-between gap-4">
             <div>

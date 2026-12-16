@@ -1,35 +1,105 @@
 "use client";
 
+import { Kanban, PlusCircle, SquaresFour, type Icon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+
+// Ícones Phosphor, traço fino: só no menu, para achar a tela de relance.
+const ICONES = {
+  inicio: SquaresFour,
+  funil: Kanban,
+  nova: PlusCircle,
+} satisfies Record<string, Icon>;
 
 export interface ItemDoMenu {
   href: string;
   rotulo: string;
+  icone: keyof typeof ICONES;
 }
 
-function ativo(caminho: string, href: string) {
+export interface SecaoDoMenu {
+  titulo: string;
+  itens: ItemDoMenu[];
+}
+
+function confere(caminho: string, href: string) {
   return href === "/" ? caminho === "/" : caminho === href || caminho.startsWith(`${href}/`);
 }
 
-/** Menu lateral (computador): texto, sem ícones; o ativo ganha um fio dourado. */
-export function MenuLateral({ itens }: { itens: ItemDoMenu[] }) {
-  const caminho = usePathname();
+/** O item ativo é o mais específico: em /negociacoes/nova, "Nova negociação", não "Funil". */
+function itemAtivo(caminho: string, itens: ItemDoMenu[]) {
+  return itens
+    .filter((i) => confere(caminho, i.href))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+}
+
+/** Menu lateral (computador): seções com título; o ativo ganha moldura dourada. */
+export function MenuLateral({ secoes }: { secoes: SecaoDoMenu[] }) {
+  const ativo = itemAtivo(
+    usePathname(),
+    secoes.flatMap((s) => s.itens),
+  );
   return (
-    <nav aria-label="Menu principal" className="flex flex-col gap-0.5">
+    <nav aria-label="Menu principal" className="flex flex-col gap-7">
+      {secoes.map((secao) => (
+        <div key={secao.titulo}>
+          <p className="mb-2 px-3 text-[0.6875rem] font-semibold tracking-[0.2em] text-marinho-400 uppercase">
+            {secao.titulo}
+          </p>
+          <ul className="flex flex-col gap-1">
+            {secao.itens.map((item) => {
+              const atual = item.href === ativo;
+              const Icone = ICONES[item.icone];
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={atual ? "page" : undefined}
+                    className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition ${
+                      atual
+                        ? "border-dourado-400/50 bg-dourado-400/10 font-semibold text-white"
+                        : "border-transparent text-marinho-200 hover:bg-white/5 hover:text-white"
+                    }`}
+                  >
+                    <Icone
+                      aria-hidden
+                      weight={atual ? "regular" : "light"}
+                      className={`size-5 shrink-0 ${atual ? "text-dourado-300" : "text-marinho-300"}`}
+                    />
+                    {item.rotulo}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+/** Barra de baixo (celular): os mesmos itens, ícone sobre o nome. */
+export function MenuInferior({ secoes }: { secoes: SecaoDoMenu[] }) {
+  const itens = secoes.flatMap((s) => s.itens);
+  const ativo = itemAtivo(usePathname(), itens);
+  return (
+    <nav
+      aria-label="Menu principal"
+      className="fixed inset-x-0 bottom-0 z-20 flex border-t border-marinho-800 bg-marinho-950 pb-[env(safe-area-inset-bottom)] lg:hidden"
+    >
       {itens.map((item) => {
-        const atual = ativo(caminho, item.href);
+        const atual = item.href === ativo;
+        const Icone = ICONES[item.icone];
         return (
           <Link
             key={item.href}
             href={item.href}
             aria-current={atual ? "page" : undefined}
-            className={`border-l-2 py-2 pl-4 text-sm transition ${
-              atual
-                ? "border-dourado-400 font-semibold text-white"
-                : "border-transparent text-marinho-200 hover:border-marinho-600 hover:text-white"
+            className={`flex flex-1 flex-col items-center gap-0.5 border-t-2 pt-2 pb-2.5 text-xs ${
+              atual ? "border-dourado-400 font-semibold text-white" : "border-transparent text-marinho-200"
             }`}
           >
+            <Icone aria-hidden weight="light" className={`size-6 ${atual ? "text-dourado-300" : ""}`} />
             {item.rotulo}
           </Link>
         );
@@ -38,29 +108,18 @@ export function MenuLateral({ itens }: { itens: ItemDoMenu[] }) {
   );
 }
 
-/** Barra de baixo (celular): os mesmos itens, em texto. */
-export function MenuInferior({ itens }: { itens: ItemDoMenu[] }) {
-  const caminho = usePathname();
+// Telas que usam a largura toda (o funil, com 5 colunas). As outras ficam
+// estreitas e centralizadas, que é melhor para ler e preencher.
+const LARGURA_TOTAL = ["/negociacoes"];
+
+/** A área do conteúdo, com a largura decidida pelo endereço. */
+export function AreaDoConteudo({ children }: { children: React.ReactNode }) {
+  const larga = LARGURA_TOTAL.includes(usePathname());
   return (
-    <nav
-      aria-label="Menu principal"
-      className="fixed inset-x-0 bottom-0 z-20 flex border-t border-marinho-800 bg-marinho-950 pb-[env(safe-area-inset-bottom)] lg:hidden"
+    <main
+      className={`mx-auto w-full px-4 pt-8 pb-28 sm:px-8 lg:pt-12 lg:pb-12 ${larga ? "max-w-[100rem]" : "max-w-5xl"}`}
     >
-      {itens.map((item) => {
-        const atual = ativo(caminho, item.href);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={atual ? "page" : undefined}
-            className={`flex-1 border-t-2 py-3 text-center text-sm ${
-              atual ? "border-dourado-400 font-semibold text-white" : "border-transparent text-marinho-200"
-            }`}
-          >
-            {item.rotulo}
-          </Link>
-        );
-      })}
-    </nav>
+      {children}
+    </main>
   );
 }

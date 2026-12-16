@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { sair } from "@/app/entrar/acoes";
 import { obterSessao } from "@/lib/auth/sessao";
-import { MenuInferior, MenuLateral, type ItemDoMenu } from "./navegacao";
+import { AreaDoConteudo, MenuInferior, MenuLateral, type SecaoDoMenu } from "./navegacao";
 
 // Tudo aqui depende de quem está logado: não há casca estática útil para
 // pré-renderizar, então a área logada renderiza a cada requisição.
@@ -12,9 +12,16 @@ export const instant = false;
 const NOME_DO_PAPEL = { admin: "Administrador", vendedor: "Vendedor" } as const;
 
 // Só entram no menu as telas que já existem (nada de link para tela vazia).
-const ITENS: ItemDoMenu[] = [
-  { href: "/", rotulo: "Início" },
-  { href: "/negociacoes/nova", rotulo: "Nova negociação" },
+// A seção Configuração entra quando as telas do administrador existirem.
+const SECOES: SecaoDoMenu[] = [
+  { titulo: "Principal", itens: [{ href: "/", rotulo: "Início", icone: "inicio" }] },
+  {
+    titulo: "Negociações",
+    itens: [
+      { href: "/negociacoes", rotulo: "Funil", icone: "funil" },
+      { href: "/negociacoes/nova", rotulo: "Nova negociação", icone: "nova" },
+    ],
+  },
 ];
 
 function Logo({ className }: { className: string }) {
@@ -73,9 +80,9 @@ export default function LayoutDoApp({ children }: LayoutProps<"/">) {
           aria-hidden
           className="pointer-events-none absolute -top-24 left-10 h-[70%] w-24 origin-top rotate-[28deg] bg-gradient-to-b from-dourado-300/20 to-transparent blur-2xl"
         />
-        <div className="relative flex flex-col gap-10">
-          <Logo className="h-auto w-36" />
-          <MenuLateral itens={ITENS} />
+        <div className="relative -mx-3 flex flex-col gap-10">
+          <Logo className="ml-3 h-auto w-36" />
+          <MenuLateral secoes={SECOES} />
         </div>
         <div className="relative border-t border-marinho-800 pt-5">
           <Suspense fallback={<div className="h-9 animate-pulse rounded bg-marinho-900" />}>
@@ -90,11 +97,11 @@ export default function LayoutDoApp({ children }: LayoutProps<"/">) {
         <BotaoSair />
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-4 pt-8 pb-28 sm:px-8 lg:pt-12 lg:pb-12">
+      <AreaDoConteudo>
         <Suspense fallback={<CarregandoConteudo />}>{children}</Suspense>
-      </main>
+      </AreaDoConteudo>
 
-      <MenuInferior itens={ITENS} />
+      <MenuInferior secoes={SECOES} />
     </div>
   );
 }
