@@ -16,7 +16,13 @@ export const GRUPOS = {
 } as const;
 
 /** Abas de texto entre as telas de um mesmo item do menu. */
-export function Abas({ abas, atual }: { abas: readonly { href: string; rotulo: string }[]; atual: string }) {
+export function Abas({
+  abas,
+  atual,
+}: {
+  abas: readonly { href: string; rotulo: string; quantidade?: number }[];
+  atual: string;
+}) {
   return (
     <nav aria-label="Seções" className="-mt-2 mb-8 flex gap-6 border-b border-areia-200">
       {abas.map((a) => {
@@ -33,6 +39,9 @@ export function Abas({ abas, atual }: { abas: readonly { href: string; rotulo: s
             }`}
           >
             {a.rotulo}
+            {a.quantidade !== undefined && (
+              <span className="ml-1.5 text-xs font-normal text-prata-500 tabular-nums">{a.quantidade}</span>
+            )}
           </Link>
         );
       })}
@@ -93,6 +102,22 @@ export function Marca({ children, tom = "neutro" }: { children: ReactNode; tom?:
     apagado: "bg-prata-100 text-prata-600",
   };
   return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${cores[tom]}`}>{children}</span>;
+}
+
+/** Siglas em pequenas etiquetas (estados de uma regional). */
+export function Etiquetas({ itens }: { itens: string[] }) {
+  return (
+    <span className="mt-2 flex flex-wrap gap-1">
+      {itens.map((i) => (
+        <span
+          key={i}
+          className="rounded border border-areia-300 bg-areia-100 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-marinho-800"
+        >
+          {i}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 /** Título de um bloco dentro da página de edição. */

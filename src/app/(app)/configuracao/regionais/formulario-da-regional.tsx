@@ -26,7 +26,7 @@ export function FormularioDaRegional({
         nome="ufs"
         rotulo="Estados"
         dica="Cada estado fica numa regional só. Marcar um estado de outra regional passa ele para esta."
-        colunas="grid-cols-2 sm:grid-cols-4"
+        colunas="grid-cols-2 sm:grid-cols-3 xl:grid-cols-4"
         marcados={[...marcados]}
         opcoes={UFS.map((uf) => {
           const dono = donoDoEstado.get(uf);

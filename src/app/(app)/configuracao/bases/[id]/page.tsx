@@ -15,7 +15,7 @@ export default async function PaginaEditarBase({ params }: PageProps<"/configura
   const { supabase } = await exigirAdmin();
   const [{ data: base }, { data: regionais }, impedimento] = await Promise.all([
     supabase.from("bases").select("id, nome, publico, base_regionais(regional_id)").eq("id", id).maybeSingle(),
-    supabase.from("regionais").select("id, nome").order("nome"),
+    supabase.from("regionais").select("id, nome, regional_ufs(uf)").order("nome"),
     usoDaBase(id),
   ]);
   if (!base) notFound();

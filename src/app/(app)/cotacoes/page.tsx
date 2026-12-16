@@ -109,13 +109,11 @@ export default async function PaginaCotacoes() {
     <div>
       <CabecalhoDePagina
         etiqueta="Cotações"
-        titulo={
-          <span className="flex flex-wrap items-center gap-3">
-            Cotações
-            <span className="rounded-md border border-areia-300 bg-white px-2 py-0.5 text-xs font-normal tracking-normal text-prata-600 tabular-nums">
-              {itens.length === LIMITE ? `${LIMITE} mais recentes` : `${itens.length} ${itens.length === 1 ? "cotação" : "cotações"}`}
-            </span>
-          </span>
+        titulo="Cotações"
+        selo={
+        <span className="rounded-md border border-areia-300 bg-white px-2 py-0.5 text-xs font-normal tracking-normal text-prata-600 tabular-nums">
+          {itens.length === LIMITE ? `${LIMITE} mais recentes` : `${itens.length} ${itens.length === 1 ? "cotação" : "cotações"}`}
+        </span>
         }
         descricao={
           admin

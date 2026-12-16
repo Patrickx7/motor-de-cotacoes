@@ -81,12 +81,8 @@ export default async function PaginaEditarTabela({ params, searchParams }: PageP
       <Voltar href="/configuracao/tabelas" rotulo="Tabelas de preço" />
       <CabecalhoDePagina
         etiqueta={`Configuração · Tabela de preço · ${regional}`}
-        titulo={
-          <span className="flex flex-wrap items-center gap-3">
-            {tabela.nome}
-            <Marca tom={situacao === "vigente" ? "ok" : "apagado"}>{NOME_DA_SITUACAO[situacao]}</Marca>
-          </span>
-        }
+        titulo={tabela.nome}
+        selo={<Marca tom={situacao === "vigente" ? "ok" : "apagado"}>{NOME_DA_SITUACAO[situacao]}</Marca>}
         descricao={`Vigência ${textoDaVigencia(tabela)}.`}
       />
 

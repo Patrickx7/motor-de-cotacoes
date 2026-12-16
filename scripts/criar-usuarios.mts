@@ -21,8 +21,8 @@ const supabase = createClient(
 
 // WhatsApp fictício (só dígitos, com DDD): aparece na proposta como contato do consultor.
 const USUARIOS = [
-  { email: "admin@aegis.test", nome: "Ana Administradora", papel: "admin", base_id: "ligados-internos", whatsapp: "11999990001" },
-  { email: "vendedor@aegis.test", nome: "Victor Vendedor", papel: "vendedor", base_id: "ligados-internos", whatsapp: "11999990002" },
+  { email: "admin@aegis.test", nome: "Administrador", papel: "admin", base_id: "ligados-internos", whatsapp: "11999990001" },
+  { email: "vendedor@aegis.test", nome: "Vendedor", papel: "vendedor", base_id: "ligados-internos", whatsapp: "11999990002" },
 ] as const;
 
 /** Senha legível de 16 caracteres, sem letras que se confundem (l, 1, O, 0). */

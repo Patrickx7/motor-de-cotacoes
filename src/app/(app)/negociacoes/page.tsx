@@ -72,13 +72,11 @@ export default async function PaginaFunil() {
     <div>
       <CabecalhoDePagina
         etiqueta="Negociações"
-        titulo={
-          <span className="flex flex-wrap items-center gap-3">
-            Funil de vendas
-            <span className="rounded-md border border-areia-300 bg-white px-2 py-0.5 text-xs font-normal tracking-normal text-prata-600 tabular-nums">
-              {itens.length} {itens.length === 1 ? "negociação" : "negociações"}
-            </span>
-          </span>
+        titulo="Funil de vendas"
+        selo={
+        <span className="rounded-md border border-areia-300 bg-white px-2 py-0.5 text-xs font-normal tracking-normal text-prata-600 tabular-nums">
+          {itens.length} {itens.length === 1 ? "negociação" : "negociações"}
+        </span>
         }
         descricao="Acompanhe cada negociação, do primeiro contato até a venda."
         acoes={

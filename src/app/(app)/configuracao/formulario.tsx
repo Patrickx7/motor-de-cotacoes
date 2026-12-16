@@ -159,6 +159,7 @@ export function CampoSelecao({
 }
 
 /** Grupo de caixas de marcar com o mesmo name (lido com getAll). */
+/** Grupo de caixas de marcar em blocos, com a contagem do que está marcado. */
 export function Marcadores({
   nome,
   rotulo,
@@ -175,22 +176,35 @@ export function Marcadores({
   colunas?: string;
 }) {
   const erro = useErro(nome);
+  const [quantos, setQuantos] = useState(marcados.length);
   return (
-    <fieldset>
-      <legend className={estiloRotulo}>{rotulo}</legend>
+    <fieldset
+      onChange={(e) =>
+        setQuantos(e.currentTarget.querySelectorAll(`input[name="${nome}"]:checked`).length)
+      }
+    >
+      <legend className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <span className={estiloRotulo}>{rotulo}</span>
+        <span aria-live="polite" className="text-xs font-normal text-prata-500 tabular-nums">
+          {quantos} de {opcoes.length} {quantos === 1 ? "marcado" : "marcados"}
+        </span>
+      </legend>
       {dica && <p className="mt-1 text-sm text-prata-500">{dica}</p>}
-      <div className={`mt-3 grid gap-x-6 gap-y-1 ${colunas}`}>
+      <div className={`mt-3 grid gap-2 ${colunas}`}>
         {opcoes.map((o) => (
-          <label key={o.valor} className="flex cursor-pointer items-baseline gap-2.5 py-1.5 text-sm">
+          <label
+            key={o.valor}
+            className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-areia-300 bg-white px-3 py-2.5 text-sm transition hover:border-marinho-300 has-checked:border-marinho-400 has-checked:bg-marinho-50 has-focus-visible:ring-2 has-focus-visible:ring-dourado-300"
+          >
             <input
               type="checkbox"
               name={nome}
               value={o.valor}
               defaultChecked={marcados.includes(o.valor)}
-              className="size-4 translate-y-0.5 accent-marinho-950"
+              className="size-4 shrink-0 accent-marinho-950 focus-visible:outline-none"
             />
-            <span className="text-marinho-900">{o.rotulo}</span>
-            {o.nota && <span className="text-xs text-prata-500">{o.nota}</span>}
+            <span className="font-medium text-marinho-900">{o.rotulo}</span>
+            {o.nota && <span className="ml-auto truncate pl-2 text-right text-xs text-prata-500">{o.nota}</span>}
           </label>
         ))}
       </div>

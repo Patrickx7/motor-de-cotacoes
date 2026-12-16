@@ -86,7 +86,9 @@ async function UsuarioLogado() {
     <div className="flex items-end justify-between gap-3">
       <div className="min-w-0">
         <p className="truncate text-sm font-medium text-white">{perfil.nome}</p>
-        <p className="text-xs text-marinho-300">{NOME_DO_PAPEL[perfil.papel]}</p>
+        {perfil.nome !== NOME_DO_PAPEL[perfil.papel] && (
+          <p className="text-xs text-marinho-300">{NOME_DO_PAPEL[perfil.papel]}</p>
+        )}
       </div>
       <BotaoSair />
     </div>

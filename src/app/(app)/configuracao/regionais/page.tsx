@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CabecalhoDePagina } from "@/components/ui/cabecalho-de-pagina";
 import { estiloBotao } from "@/components/ui/estilos";
 import { exigirAdmin } from "@/lib/auth/sessao";
-import { Abas, GRUPOS, Linha, Lista } from "../partes";
+import { Abas, Etiquetas, GRUPOS, Linha, Lista } from "../partes";
 
 export const metadata: Metadata = { title: "Regionais" };
 export const instant = false;
@@ -40,12 +40,14 @@ export default async function PaginaRegionais() {
               href={`/configuracao/regionais/${r.id}`}
               titulo={r.nome}
               detalhe={
-                r.regional_ufs.length
-                  ? r.regional_ufs
-                      .map((u) => u.uf)
-                      .sort()
-                      .join(" · ")
-                  : "Nenhum estado"
+                r.regional_ufs.length ? (
+                  <>
+                    {r.regional_ufs.length} {r.regional_ufs.length === 1 ? "estado" : "estados"}
+                    <Etiquetas itens={r.regional_ufs.map((u) => u.uf).sort()} />
+                  </>
+                ) : (
+                  "Nenhum estado"
+                )
               }
               lado={`${r.tabelas.length} ${r.tabelas.length === 1 ? "tabela" : "tabelas"}`}
             />

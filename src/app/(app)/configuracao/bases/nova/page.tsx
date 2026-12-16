@@ -9,7 +9,7 @@ export const instant = false;
 
 export default async function PaginaNovaBase() {
   const { supabase } = await exigirAdmin();
-  const { data: regionais } = await supabase.from("regionais").select("id, nome").order("nome");
+  const { data: regionais } = await supabase.from("regionais").select("id, nome, regional_ufs(uf)").order("nome");
 
   return (
     <div className="max-w-3xl">

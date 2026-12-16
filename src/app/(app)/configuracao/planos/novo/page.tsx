@@ -9,7 +9,7 @@ export const instant = false;
 
 export default async function PaginaNovoPlano() {
   const { supabase } = await exigirAdmin();
-  const { data: regionais } = await supabase.from("regionais").select("id, nome").order("nome");
+  const { data: regionais } = await supabase.from("regionais").select("id, nome, regional_ufs(uf)").order("nome");
   return (
     <div className="max-w-3xl">
       <Voltar href="/configuracao/planos" rotulo="Planos" />

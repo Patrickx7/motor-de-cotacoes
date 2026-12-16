@@ -6,7 +6,7 @@ export function FormularioDoPlano({
   regionais,
   atual,
 }: {
-  regionais: { id: string; nome: string }[];
+  regionais: { id: string; nome: string; regional_ufs?: { uf: string }[] }[];
   atual?: {
     id: string;
     nome: string;
@@ -54,8 +54,12 @@ export function FormularioDoPlano({
         rotulo="Vendido nas regionais"
         dica="O plano só aparece na cotação das regionais marcadas e onde a tabela tiver mensalidade para ele."
         marcados={atual?.regionais ?? regionais.map((r) => r.id)}
-        opcoes={regionais.map((r) => ({ valor: r.id, rotulo: r.nome }))}
-        colunas="grid-cols-2 sm:grid-cols-3"
+        opcoes={regionais.map((r) => ({
+          valor: r.id,
+          rotulo: r.nome,
+          nota: r.regional_ufs ? `${r.regional_ufs.length} ${r.regional_ufs.length === 1 ? "estado" : "estados"}` : undefined,
+        }))}
+        colunas="sm:grid-cols-2"
       />
     </Formulario>
   );

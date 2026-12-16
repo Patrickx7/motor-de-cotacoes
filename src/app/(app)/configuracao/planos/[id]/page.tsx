@@ -30,7 +30,7 @@ export default async function PaginaEditarPlano({ params, searchParams }: PagePr
         )
         .eq("id", id)
         .maybeSingle(),
-      supabase.from("regionais").select("id, nome").order("nome"),
+      supabase.from("regionais").select("id, nome, regional_ufs(uf)").order("nome"),
       supabase.from("servicos").select("id, nome").order("nome"),
       supabase.from("adicionais").select("id, nome, preco_centavos").order("nome"),
       supabase.from("faixa_mensalidades").select("plano_id", { count: "exact", head: true }).eq("plano_id", id),
