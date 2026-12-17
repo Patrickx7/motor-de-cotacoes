@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { IconeWhatsapp } from "@/components/ui/icone-whatsapp";
 import type { ResultadoOk } from "@/lib/cotacao";
 import { hojeEmSaoPaulo } from "@/lib/cotacao/servidor";
+import { diaEmSaoPaulo } from "@/lib/datas";
 import { formatarAnoModelo, formatarCelular, formatarCentavos } from "@/lib/formatos";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { BotaoImprimir } from "./imprimir";
@@ -112,7 +113,7 @@ export default async function PaginaProposta({ params }: PageProps<"/proposta/[t
           </p>
           <h1 className="relative mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Proteção veicular para {n.cliente_nome.split(" ")[0]}</h1>
           <p className="relative mt-2 text-sm text-marinho-200">
-            Emitida em {dataCurta(data.criada_em)}
+            Emitida em {dataCurta(diaEmSaoPaulo(data.criada_em))}
             {data.valida_ate && ` · válida até ${dataCurta(data.valida_ate)}`}
           </p>
         </header>

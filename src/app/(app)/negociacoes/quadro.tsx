@@ -161,7 +161,7 @@ function Bloco({
         {item.ano && ` · ${item.ano}`}
       </p>
 
-      <p className="mt-3 flex h-8 items-baseline tabular-nums">
+      <p className="mt-3 flex h-8 items-baseline whitespace-nowrap tabular-nums">
         {item.mensalidade ? (
           <>
             <span className="text-xl font-[550] tracking-[-0.02em] text-marinho-950">{item.mensalidade}</span>
@@ -185,7 +185,7 @@ function Bloco({
 
       <div className="mt-3 flex h-10 items-center justify-between gap-2 border-t border-prata-200 pt-1 text-xs text-prata-600">
         <span className="flex min-w-0 items-center gap-1.5 tabular-nums">
-          <Clock aria-hidden className="size-4 shrink-0" />
+          <Clock aria-hidden className="size-4 shrink-0 lg:max-2xl:hidden" />
           <span className="truncate">
             {item.quando}
             {mostrarVendedor && item.vendedor && ` · ${item.vendedor.split(" ")[0]}`}
@@ -376,7 +376,7 @@ export function QuadroDoFunil({
       </div>
 
       {/* Computador: colunas lado a lado, arrastando os blocos. */}
-      <div className={`hidden gap-4 lg:grid lg:grid-cols-5 ${salvando ? "cursor-progress" : ""}`}>
+      <div className={`hidden gap-3 lg:grid lg:grid-cols-5 2xl:gap-4 ${salvando ? "cursor-progress" : ""}`}>
         {ETAPAS.map((etapa) => {
           const lista = daEtapa(etapa.id);
           const alvo = sobre === etapa.id && arrastando !== null;
