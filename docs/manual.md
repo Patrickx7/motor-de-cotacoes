@@ -32,8 +32,9 @@ O resumo no rodapé mostra o valor final. Clique em **Gerar cotação**.
 ## 4. Mandar a proposta
 
 A cotação ganha um número e entra em **Cotações geradas**, no fim da página. Ela não muda mais,
-nem se a tabela mudar. Clique em **Enviar pelo WhatsApp** (a mensagem já vai com o link) ou em
-**Abrir proposta**.
+nem se a tabela mudar. Clique em **Enviar pelo WhatsApp** (a mensagem já vai com o link), em
+**Copiar link** (para mandar por outro canal) ou em **Abrir proposta**. Os mesmos botões ficam no
+menu **Cotações**.
 
 ![Cotação gerada](manual/04-cotacao-gerada.png)
 
