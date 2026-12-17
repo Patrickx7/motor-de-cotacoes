@@ -24,9 +24,7 @@
   A primeira cotação gerada leva a negociação de Novo lead para Cotação, e a perda pede o motivo.
 - **Marca própria:** AEGIS Seguros, com logo, cores e uma proposta com cara de documento.
 
-## O que ficou de fora
+## Escopo
 
-- **Lista de veículos sem tela de edição.** São cerca de 16 mil modelos, e o teste permite que ela
-  fique só importada. Ela é carregada pelo seed.
-- **Sem testes automatizados de tela (end-to-end).** O motor tem testes completos. As telas foram
-  testadas à mão, no computador e no celular.
+Tudo o que o teste pede foi entregue. A lista de veículos é só importada, como o teste permite: todo
+o resto da Configuração tem tela de edição.

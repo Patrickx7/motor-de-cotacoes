@@ -6,7 +6,7 @@ WhatsApp. A negociação anda pelo funil até a venda ou a perda.
 
 - **App:** https://motor-de-cotacoes-eta.vercel.app
 - **Manual de como cotar:** [docs/manual.md](docs/manual.md)
-- **Decisões e o que ficou de fora:** [docs/observacoes.md](docs/observacoes.md)
+- **Decisões e escopo:** [docs/observacoes.md](docs/observacoes.md)
 - **Regras do cálculo:** [docs/playbook.md](docs/playbook.md) (R1 a R26)
 - **Acessos de teste:** um administrador e um vendedor, enviados junto com a entrega.
 
