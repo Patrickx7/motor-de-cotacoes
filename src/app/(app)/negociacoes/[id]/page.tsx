@@ -7,6 +7,7 @@ import { cotarNegociacao, hojeEmSaoPaulo, SEM_AJUSTES } from "@/lib/cotacao/serv
 import { Cotador } from "./cotador";
 import { EtapaDoFunil } from "./etapa";
 import { etapaEncerrada, nomeDaEtapa, type Etapa } from "@/lib/funil";
+import { CopiarLink } from "@/components/ui/copiar-link";
 import { IconeWhatsapp } from "@/components/ui/icone-whatsapp";
 import { obterSessao } from "@/lib/auth/sessao";
 import { formatarAnoModelo, formatarCelular, formatarCentavos } from "@/lib/formatos";
@@ -170,7 +171,7 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
                     </span>
                   </span>
                   {proposta && (
-                    <span className="flex w-full items-center gap-5 sm:w-auto">
+                    <span className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 whitespace-nowrap sm:w-auto">
                       {!vencida && (
                         <a
                           href={enviarPropostaPeloWhatsapp(n.cliente_celular, n.cliente_nome, `${origem}${proposta}`)}
@@ -182,6 +183,7 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
                           Enviar pelo WhatsApp
                         </a>
                       )}
+                      {!vencida && <CopiarLink caminho={proposta} className={estiloBotao.discreto} />}
                       <a href={proposta} target="_blank" rel="noopener" className={estiloBotao.discreto}>
                         Abrir proposta
                       </a>

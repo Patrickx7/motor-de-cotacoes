@@ -3,6 +3,7 @@
 import { ArrowSquareOut, CaretDown, MagnifyingGlass, SlidersHorizontal } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { CopiarLink } from "@/components/ui/copiar-link";
 import { estiloCampo } from "@/components/ui/estilos";
 import { IconeWhatsapp } from "@/components/ui/icone-whatsapp";
 
@@ -76,6 +77,12 @@ function Acoes({ item }: { item: ItemDoHistorico }) {
           <IconeWhatsapp className="size-4 text-[#1f8f4e]" />
           Enviar
         </a>
+      )}
+      {item.situacao === "valida" && (
+        <CopiarLink
+          caminho={item.proposta}
+          className="text-sm font-medium text-marinho-600 hover:text-marinho-950"
+        />
       )}
       <a
         href={item.proposta}
