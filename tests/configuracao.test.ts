@@ -5,7 +5,7 @@ import { centavosParaCampo, criarId, formatarBps, lerPercentualEmBps, primeiroId
 describe("criarId", () => {
   it("tira acento e troca o resto por hífen", () => {
     expect(criarId("Centro-Oeste")).toBe("centro-oeste");
-    expect(criarId("  Ligados São João 007 ")).toBe("ligados-sao-joao-007");
+    expect(criarId("  Equipe São João 007 ")).toBe("equipe-sao-joao-007");
     expect(criarId("Carro reserva: +15 dias")).toBe("carro-reserva-15-dias");
   });
   it("devolve vazio quando não há letra nem número", () => {

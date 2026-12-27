@@ -21,7 +21,7 @@ export function carregarDados(): DadosCotacao {
 /** Entrada do caso P01 (Creta em SP), usada como base nos testes de regras. */
 export const ENTRADA_BASE: EntradaCotacao = {
   data: "2026-12-14",
-  base: "ligados-internos",
+  base: "equipe-interna",
   uf: "SP",
   tipo: "carro",
   marca: "Hyundai",

@@ -1,5 +1,4 @@
-# Material do teste que não vai para o repositório público
-# dados.json: tabela de preços da operação (o seed lê do arquivo local)
+# Tabela de preços (o seed lê do arquivo local) e PDFs
 dados.json
 *.pdf
 

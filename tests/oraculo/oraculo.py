@@ -1,4 +1,4 @@
-# Oráculo independente: as regras do playbook (seção 7) escritas de novo, em Python,
+# Oráculo independente: as regras do cálculo (docs/regras-do-calculo.md) escritas de novo, em Python,
 # lendo o dados.json cru. Gera milhares de casos de borda (pontas de cada faixa,
 # meio centavo, cupom, adicionais, adesão, vigência, empates de categoria) com o
 # resultado esperado; tests/oraculo.test.ts compara com o motor em TypeScript.
@@ -157,7 +157,7 @@ def veiculos_da_categoria(tab, cat):
     lista = D["listas_de_veiculos"][tab["lista_de_veiculos"]]
     tipo = CATS[cat]["tipo_veiculo"]
     achados, vistos = [], set()
-    base_e = {"data": DATA_DA_TABELA[tab["id"]], "base": "ligados-internos", "uf": next(r for r in D["regionais"] if r["id"] == tab["regional"])["ufs"][0],
+    base_e = {"data": DATA_DA_TABELA[tab["id"]], "base": "equipe-interna", "uf": next(r for r in D["regionais"] if r["id"] == tab["regional"])["ufs"][0],
               "tipo": tipo, "valor_fipe_centavos": 1}
     for m in lista.get(cat, []):
         for v in m["versoes"][:3]:
@@ -207,7 +207,7 @@ for tab in D["tabelas"]:
             valores |= {5000000}
         for i, v in enumerate(sorted(valores)):
             marca, modelo, am = veics[i % len(veics)]
-            e = {"data": data, "base": "ligados-internos", "uf": reg["ufs"][i % len(reg["ufs"])],
+            e = {"data": data, "base": "equipe-interna", "uf": reg["ufs"][i % len(reg["ufs"])],
                  "tipo": CATS[cat]["tipo_veiculo"], "marca": marca, "modelo": modelo,
                  "ano_modelo": 2025, "valor_fipe_centavos": v}
             add(f"{tab['id']} {cat} fipe={v}", e)
@@ -229,7 +229,7 @@ for tab in D["tabelas"]:
                 faixa = faixas[len(faixas) // 2] if faixas else None
                 v = faixa["fipe_de_centavos"] if faixa else 5000000
                 for ano in (am - 1, am, am + 1, None):
-                    e = {"data": data, "base": "ligados-internos", "uf": reg["ufs"][0], "tipo": CATS[cat]["tipo_veiculo"],
+                    e = {"data": data, "base": "equipe-interna", "uf": reg["ufs"][0], "tipo": CATS[cat]["tipo_veiculo"],
                          "marca": marca, "modelo": modelo, "valor_fipe_centavos": v}
                     if ano is not None: e["ano_modelo"] = ano
                     add(f"{tab['id']} {cat} ano_minimo {am} ano={ano}", e)
@@ -249,7 +249,7 @@ for tab in D["tabelas"]:
     for (mk, vv), cs in dup:
         marca = next(m["marca"] for cat in cs for m in lista[cat] if norm(m["marca"]) == mk)
         modelo = next(v for cat in cs for m in lista[cat] if norm(m["marca"]) == mk for v in m["versoes"] if norm(v) == vv)
-        add(f"{tab['id']} empate de versão {sorted(cs)}", {"data": DATA_DA_TABELA[tab["id"]], "base": "ligados-internos", "uf": reg["ufs"][0],
+        add(f"{tab['id']} empate de versão {sorted(cs)}", {"data": DATA_DA_TABELA[tab["id"]], "base": "equipe-interna", "uf": reg["ufs"][0],
             "tipo": "carro", "marca": marca, "modelo": modelo, "ano_modelo": 2025, "valor_fipe_centavos": 5000000})
     # família contida em outra família / versão começando por família de outra categoria
     n = 0
@@ -262,17 +262,17 @@ for tab in D["tabelas"]:
                           for m2 in ms if norm(m2["marca"]) == norm(m["marca"]) for f in m2["familias"] if norm(f) and nv.startswith(norm(f))]
                 if outras and n < 40:
                     n += 1
-                    add(f"{tab['id']} versão em {cat} que também começa por família de {outras}", {"data": DATA_DA_TABELA[tab["id"]], "base": "ligados-internos",
+                    add(f"{tab['id']} versão em {cat} que também começa por família de {outras}", {"data": DATA_DA_TABELA[tab["id"]], "base": "equipe-interna",
                         "uf": reg["ufs"][0], "tipo": "carro", "marca": m["marca"].lower(), "modelo": v.lower() + " ", "ano_modelo": 2025, "valor_fipe_centavos": 5000000})
 
 # Vigência: datas nas pontas
 for data in ("2026-09-17", "2026-09-18", "2026-09-29", "2026-09-30", "2026-10-01", "2030-01-01"):
     for uf in ("SP", "pr", " ba "):
-        add(f"vigência {data} {uf}", {"data": data, "base": "ligados-internos", "uf": uf, "tipo": "carro", "marca": "Hyundai",
+        add(f"vigência {data} {uf}", {"data": data, "base": "equipe-interna", "uf": uf, "tipo": "carro", "marca": "Hyundai",
             "modelo": "Creta Attitude 1.6 16V Flex Aut.", "ano_modelo": 2018, "valor_fipe_centavos": 7782900})
 
 # Regional e base
-for base in ("nao-existe", "ligados-internos", "parceiros-b"):
+for base in ("nao-existe", "equipe-interna", "parceiros-b"):
     for uf in ("XX", "", None, "sp", "Df"):
         e = {"data": "2026-12-14", "base": base, "tipo": "carro", "marca": "Hyundai",
              "modelo": "Creta Attitude 1.6 16V Flex Aut.", "ano_modelo": 2018, "valor_fipe_centavos": 7782900}
@@ -281,10 +281,10 @@ for base in ("nao-existe", "ligados-internos", "parceiros-b"):
 
 # Caminhão e cupom inválido
 for uf in ("SP", "AM"):
-    add(f"caminhão {uf}", {"data": "2026-12-14", "base": "ligados-internos", "uf": uf, "tipo": "caminhao", "marca": "Scania",
+    add(f"caminhão {uf}", {"data": "2026-12-14", "base": "equipe-interna", "uf": uf, "tipo": "caminhao", "marca": "Scania",
         "modelo": "R 450", "ano_modelo": 1990, "valor_fipe_centavos": 50000000})
 for c in (0, 20, 7):
-    add(f"cupom {c}", {"data": "2026-12-14", "base": "ligados-internos", "uf": "SP", "tipo": "carro", "marca": "Hyundai",
+    add(f"cupom {c}", {"data": "2026-12-14", "base": "equipe-interna", "uf": "SP", "tipo": "carro", "marca": "Hyundai",
         "modelo": "Creta Attitude 1.6 16V Flex Aut.", "ano_modelo": 2018, "valor_fipe_centavos": 7782900, "cupom_pct": c})
 
 json.dump({"casos": casos}, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)

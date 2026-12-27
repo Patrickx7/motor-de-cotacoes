@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { dividirArredondando, normalizarNome, somarDias } from "@/lib/cotacao";
 
 describe("R7: normalização de marca e modelo", () => {
-  it("segue os exemplos do playbook", () => {
+  it("segue os exemplos das regras do cálculo", () => {
     expect(normalizarNome("VW - VolksWagen")).toBe("VWVOLKSWAGEN");
     expect(normalizarNome("Toro Freedom 2.0 16V")).toBe("TOROFREEDOM2016V");
   });

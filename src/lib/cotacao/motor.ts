@@ -1,6 +1,6 @@
 // Motor de cotações: recebe a entrada e os dados (tabelas, planos, listas)
 // e devolve erro, fora da tabela ou ok. Segue as regras R1–R25 do
-// docs/playbook.md; a gravação (R26) fica com quem chama.
+// docs/regras-do-calculo.md; a gravação (R26) fica com quem chama.
 //
 // É uma função pura: não acessa banco nem rede, então o mesmo código roda
 // nos testes (com o dados.json) e no servidor (com os dados do Supabase).

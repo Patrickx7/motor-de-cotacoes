@@ -1,6 +1,5 @@
 // Casos de borda: o motor comparado com o oráculo em Python, que implementa as
-// mesmas regras do playbook de forma independente. Os avaliadores rodam casos que
-// não vimos; aqui varremos as pontas de todas as faixas de todas as tabelas.
+// mesmas regras de forma independente. Varre as pontas de todas as faixas de todas as tabelas.
 
 import { describe, expect, it } from "vitest";
 import { cotar } from "@/lib/cotacao";

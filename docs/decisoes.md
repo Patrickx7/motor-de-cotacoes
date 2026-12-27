@@ -1,10 +1,8 @@
-# Observações da entrega
+# Decisões do projeto
 
-## Decisões
-
-- **A tabela de preços fica fora do repositório.** O repositório é público, e o `dados.json` traz
-  a tabela real da operação. Ele está no `.gitignore`: o seed lê o arquivo local, e os casos de
-  conferência foram copiados para os testes.
+- **A tabela de preços fica fora do repositório.** O repositório é público, então o
+  `dados.json` está no `.gitignore`: o seed lê o arquivo local, e os casos de conferência foram
+  copiados para os testes.
 - **Primeiro o motor, depois as telas.** O cálculo é uma função pura, testada sozinha. O servidor
   lê as tabelas do banco e chama a mesma função que os testes chamam.
 - **Segurança em três camadas.** O `proxy.ts` barra quem não tem login. Cada página e cada ação
@@ -20,11 +18,8 @@
   cotou e pode encerrar a negociação como perdida.
 - **FIPE pela API pública, com digitação à mão.** A API recusa pedidos quando passa do limite de
   uso. Nesse caso o vendedor digita marca, modelo, ano e valor.
-- **O funil segue a sugestão do teste:** Novo lead → Cotação → Em negociação → Venda ou Perdida.
+- **O funil tem cinco etapas:** Novo lead → Cotação → Em negociação → Venda ou Perdida.
   A primeira cotação gerada leva a negociação de Novo lead para Cotação, e a perda pede o motivo.
 - **Marca própria:** AEGIS Seguros, com logo, cores e uma proposta com cara de documento.
-
-## Escopo
-
-Tudo o que o teste pede foi entregue. A lista de veículos é só importada, como o teste permite: todo
-o resto da Configuração tem tela de edição.
+- **A lista de veículos é só importada.** São 16 mil modelos; todo o resto da Configuração tem tela
+  de edição.

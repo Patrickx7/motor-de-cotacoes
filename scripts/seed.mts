@@ -5,7 +5,7 @@
 //      npm run db:seed -- --forcar (recarrega por cima, mantendo usuários,
 //                                   negociações e cotações)
 //
-// O dados.json fica fora do Git: coloque o arquivo do pacote do teste na raiz.
+// O dados.json fica fora do Git: coloque o arquivo na raiz do projeto.
 
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

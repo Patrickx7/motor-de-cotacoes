@@ -1,6 +1,5 @@
-// Uma ou mais verificações para cada regra do playbook, além dos 10 casos.
-// Os avaliadores rodam casos que não vimos; estes testes cobrem os
-// caminhos que os 10 casos não exercitam (erros, bordas, configuração editada).
+// Uma ou mais verificações para cada regra do cálculo, além dos 10 casos.
+// Cobrem os caminhos que os 10 casos não exercitam (erros, bordas, configuração editada).
 
 import { describe, expect, it } from "vitest";
 import {
@@ -23,7 +22,7 @@ function plano(r: ResultadoOk, id: string) {
   return p;
 }
 
-describe.skipIf(!temDados)("regras do playbook", () => {
+describe.skipIf(!temDados)("regras do cálculo", () => {
   const cotarCom = (mudancas: Partial<EntradaCotacao>, dados?: DadosCotacao) =>
     cotar({ ...ENTRADA_BASE, ...mudancas }, dados ?? carregarDados());
 
@@ -58,7 +57,7 @@ describe.skipIf(!temDados)("regras do playbook", () => {
 
     it("R2: sem estado e base com uma regional só → usa ela", () => {
       const dados = carregarDados();
-      dados.bases.find((b) => b.id === "ligados-internos")!.regionais = ["sul"];
+      dados.bases.find((b) => b.id === "equipe-interna")!.regionais = ["sul"];
       expect(ok(cotarCom({ uf: null }, dados)).regional).toBe("sul");
     });
 
@@ -68,7 +67,7 @@ describe.skipIf(!temDados)("regras do playbook", () => {
 
     it("R3: base sem a regional habilitada → regional_fora_da_base", () => {
       const dados = carregarDados();
-      dados.bases.find((b) => b.id === "ligados-internos")!.regionais = ["sul", "norte"];
+      dados.bases.find((b) => b.id === "equipe-interna")!.regionais = ["sul", "norte"];
       expect(cotarCom({ uf: "SP" }, dados)).toMatchObject({ codigo: "regional_fora_da_base" });
     });
   });

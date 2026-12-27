@@ -1,7 +1,7 @@
 # Como cotar na AEGIS
 
-Do cliente à proposta, em cinco passos. Entre com o acesso de **vendedor**. Os prints usam o caso
-P01: Hyundai Creta 2018 em São Paulo.
+Do cliente à proposta, em cinco passos. Entre com o acesso de **vendedor**. Os prints
+mostram um Hyundai Creta 2018 em São Paulo.
 
 ## 1. Nova negociação
 

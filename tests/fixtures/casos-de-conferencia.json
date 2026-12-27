@@ -1,6 +1,6 @@
 {
-  "origem": "dados.json → casos_de_conferencia (versão 2026-12-14)",
-  "como_ler": "Cada caso tem a entrada da cotação e o resultado esperado. Dinheiro em centavos. \"regras\" aponta as regras de playbook.md que o caso exercita. O esperado traz só os números (sem os textos dos serviços: qtd_servicos é quantos itens o plano lista).",
+  "origem": "dados.json → casos_de_conferencia",
+  "como_ler": "Cada caso tem a entrada da cotação e o resultado esperado. Dinheiro em centavos. \"regras\" aponta as regras de docs/regras-do-calculo.md que o caso exercita. O esperado traz só os números (sem os textos dos serviços: qtd_servicos é quantos itens o plano lista).",
   "casos": [
     {
       "id": "P01",
@@ -22,7 +22,7 @@
       ],
       "entrada": {
         "data": "2026-12-14",
-        "base": "ligados-internos",
+        "base": "equipe-interna",
         "uf": "SP",
         "tipo": "carro",
         "marca": "Hyundai",
@@ -86,7 +86,7 @@
       ],
       "entrada": {
         "data": "2026-12-14",
-        "base": "ligados-071",
+        "base": "equipe-071",
         "uf": "PR",
         "tipo": "carro",
         "marca": "Renault",
@@ -150,7 +150,7 @@
       ],
       "entrada": {
         "data": "2026-12-14",
-        "base": "ligados-041",
+        "base": "equipe-041",
         "uf": "BA",
         "tipo": "carro",
         "marca": "Jeep",
@@ -204,7 +204,7 @@
       ],
       "entrada": {
         "data": "2026-12-14",
-        "base": "ligados-externos-geral",
+        "base": "equipe-externa-geral",
         "uf": "RS",
         "tipo": "carro",
         "marca": "Ford",
@@ -257,7 +257,7 @@
       ],
       "entrada": {
         "data": "2026-12-14",
-        "base": "ligados-009",
+        "base": "equipe-009",
         "uf": "PE",
         "tipo": "moto",
         "marca": "HONDA",
@@ -308,7 +308,7 @@
       ],
       "entrada": {
         "data": "2026-12-14",
-        "base": "ligados-internos",
+        "base": "equipe-interna",
         "uf": "SP",
         "tipo": "carro",
         "marca": "BMW",
@@ -411,7 +411,7 @@
       ],
       "entrada": {
         "data": "2026-09-25",
-        "base": "ligados-internos",
+        "base": "equipe-interna",
         "uf": "SP",
         "tipo": "carro",
         "marca": "Mercedes-Benz",
@@ -461,7 +461,7 @@
       ],
       "entrada": {
         "data": "2026-12-14",
-        "base": "ligados-007",
+        "base": "equipe-007",
         "uf": "SC",
         "tipo": "carro",
         "marca": "BYD",
@@ -490,7 +490,7 @@
       ],
       "entrada": {
         "data": "2026-12-14",
-        "base": "ligados-internos",
+        "base": "equipe-interna",
         "uf": "PA",
         "tipo": "carro",
         "marca": "VW - VolksWagen",
