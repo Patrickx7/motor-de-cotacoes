@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { carregarDadosParaCotar } from "@/lib/dados/carregar-dados";
 import { CUPONS_VALIDOS, cotar } from "./motor";
-import type { EntradaCotacao, ResultadoCotacao, TipoVeiculo } from "./tipos";
+import type { EntradaCotacao, ResultadoCotacao, ResultadoErro, TipoVeiculo } from "./tipos";
 
 /** O que o vendedor ajusta na tela. Tudo o mais vem da negociação gravada. */
 export const esquemaAjustes = z.object({
@@ -74,4 +74,45 @@ export async function cotarNegociacao(
 
   const dados = await carregarDadosParaCotar(supabase, n.veiculo_marca);
   return { negociacao: n, entrada, resultado: cotar(entrada, dados) };
+}
+
+/** Grava o retrato da cotação (R26). Pede o cliente admin: o RLS não deixa o vendedor inserir. */
+export function gravarCotacao(
+  admin: SupabaseClient,
+  negociacaoId: string,
+  vendedor: { id: string; nome: string; whatsapp: string | null },
+  entrada: EntradaCotacao,
+  resultado: Exclude<ResultadoCotacao, ResultadoErro>,
+) {
+  const escolhido =
+    resultado.status === "ok" ? resultado.planos.find((p) => p.plano === resultado.plano_escolhido) : undefined;
+
+  return admin
+    .from("cotacoes")
+    .insert({
+      negociacao_id: negociacaoId,
+      criada_por: vendedor.id,
+      vendedor_nome: vendedor.nome,
+      vendedor_whatsapp: vendedor.whatsapp,
+      base_id: entrada.base,
+      status: resultado.status,
+      motivo: resultado.status === "fora_da_tabela" ? resultado.motivo : null,
+      regional_id: resultado.regional,
+      tabela_id: resultado.tabela,
+      categoria_id: resultado.categoria,
+      faixa_de_centavos: resultado.status === "ok" ? resultado.faixa[0] : null,
+      faixa_ate_centavos: resultado.status === "ok" ? resultado.faixa[1] : null,
+      valor_fipe_centavos: entrada.valor_fipe_centavos,
+      adesao_original_centavos: escolhido?.adesao_original_centavos ?? null,
+      adesao_final_centavos: escolhido?.adesao_final_centavos ?? null,
+      participacao_centavos: resultado.status === "ok" ? resultado.participacao.valor_centavos : null,
+      cupom_pct: resultado.status === "ok" ? resultado.cupom_pct : null,
+      plano_escolhido: escolhido?.plano ?? null,
+      mensalidade_escolhida_centavos: escolhido?.mensalidade_final_centavos ?? null,
+      valida_ate: resultado.status === "ok" ? resultado.valida_ate : null,
+      entrada,
+      resultado,
+    })
+    .select("numero")
+    .single();
 }

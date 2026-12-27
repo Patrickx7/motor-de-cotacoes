@@ -6,9 +6,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Rotas abertas sem login: a tela de entrada e a proposta pública. */
+/** Rotas abertas sem login: a entrada, a proposta pública e a do Claudio (que confere o CRON_SECRET). */
 function rotaPublica(caminho: string) {
-  return caminho === "/entrar" || caminho.startsWith("/proposta/");
+  return caminho === "/entrar" || caminho === "/api/claudio" || caminho.startsWith("/proposta/");
 }
 
 export async function proxy(request: NextRequest) {

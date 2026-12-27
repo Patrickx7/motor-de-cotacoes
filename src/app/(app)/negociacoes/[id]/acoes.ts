@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { obterSessao } from "@/lib/auth/sessao";
 import type { ResultadoCotacao } from "@/lib/cotacao";
-import { cotarNegociacao, esquemaAjustes, type Ajustes } from "@/lib/cotacao/servidor";
+import { cotarNegociacao, esquemaAjustes, gravarCotacao, type Ajustes } from "@/lib/cotacao/servidor";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { etapaEncerrada, IDS_ETAPAS, type Etapa } from "@/lib/funil";
 
@@ -45,39 +45,7 @@ export async function gerarCotacao(negociacaoId: string, ajustes: Ajustes): Prom
     return { ok: false, erro: "Escolha um plano antes de gerar a cotação." };
   }
 
-  const escolhido =
-    resultado.status === "ok" ? resultado.planos.find((p) => p.plano === resultado.plano_escolhido) : undefined;
-
-  const admin = criarClienteAdmin();
-  const { data, error } = await admin
-    .from("cotacoes")
-    .insert({
-      negociacao_id: negociacao.id,
-      criada_por: perfil.id,
-      vendedor_nome: perfil.nome,
-      vendedor_whatsapp: perfil.whatsapp,
-      base_id: entrada.base,
-      status: resultado.status,
-      motivo: resultado.status === "fora_da_tabela" ? resultado.motivo : null,
-      regional_id: resultado.regional,
-      tabela_id: resultado.tabela,
-      categoria_id: resultado.categoria,
-      faixa_de_centavos: resultado.status === "ok" ? resultado.faixa[0] : null,
-      faixa_ate_centavos: resultado.status === "ok" ? resultado.faixa[1] : null,
-      valor_fipe_centavos: entrada.valor_fipe_centavos,
-      adesao_original_centavos: escolhido?.adesao_original_centavos ?? null,
-      adesao_final_centavos: escolhido?.adesao_final_centavos ?? null,
-      participacao_centavos: resultado.status === "ok" ? resultado.participacao.valor_centavos : null,
-      cupom_pct: resultado.status === "ok" ? resultado.cupom_pct : null,
-      plano_escolhido: escolhido?.plano ?? null,
-      mensalidade_escolhida_centavos: escolhido?.mensalidade_final_centavos ?? null,
-      valida_ate: resultado.status === "ok" ? resultado.valida_ate : null,
-      entrada,
-      resultado,
-    })
-    .select("numero")
-    .single();
-
+  const { data, error } = await gravarCotacao(criarClienteAdmin(), negociacao.id, perfil, entrada, resultado);
   if (error || !data) return { ok: false, erro: "Não consegui gravar a cotação. Tente de novo." };
 
   // A negociação anda para "Cotação" no funil (se ainda era lead).
